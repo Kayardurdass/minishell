@@ -5,9 +5,9 @@ DEPS = $(OBJS:.o=.d)
 NAME = minishell
 CC = cc
 CFLAGS = -g3 -MMD -MP
-LIBFT = ./libft/
-INCLUDE = -I./include -I$(LIBFT)/include
-LINKER = -lreadline -L$(LIBFT) -lft
+LIBFT = ./libft/libft.a
+INCLUDE = -I./include -I./libft/include
+LINKER = -lreadline -L./libft/ -lft
 
 YELLOW = \033[33m
 GREEN = \033[32m
@@ -16,10 +16,13 @@ RESET = \033[0m
 
 all: $(NAME)
 
-$(NAME): $(OBJS)
+$(NAME): $(OBJS) $(LIBFT)
 	@echo "$(YELLOW)Building $(NAME)...$(RESET)"
 	@$(CC) $(CFLAGS) $(OBJS) $(LINKER) -o $(NAME)
 	@echo "$(GREEN)Build successful!$(RESET)"
+
+$(LIBFT):
+	@make -sC ./libft/
 
 $(OBJDIR):
 	@mkdir -p $(OBJDIR)
@@ -30,9 +33,11 @@ $(OBJDIR)/%.o: ./src/%.c | $(OBJDIR)
 clean:
 	@echo "$(GREEN)Cleaning up...$(RESET)"
 	@rm -f $(OBJS)
+	@make clean -sC ./libft/
 
 fclean: clean
 	@rm -f $(NAME)
+	@make fclean -sC ./libft/
 
 re: fclean all
 
