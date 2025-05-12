@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parsing.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
+/*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/04 16:43:20 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/12 19:13:07 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,13 +57,42 @@ char	*get_cmd_path(char *cmd, char **env)
 	return (free_strs(cmd_paths), NULL);
 }
 
+int	is_build_in(char *cmd, char *option)
+{
+	t_command	command;
+
+	if (ft_strncmp(cmd, "echo", 10) == 0 && ft_strncmp(option, "-n", 10) == 0)
+		return (command.i_cmd = 1);
+	if (ft_strncmp(cmd, "cd", 10) == 0 && option)
+		return (command.i_cmd = 2);
+	if (ft_strncmp(cmd, "pwd", 10) == 0 && option == NULL)
+		return (command.i_cmd = 3);
+	if (ft_strncmp(cmd, "export", 10) == 0 && option == NULL)
+		return (command.i_cmd = 4);
+	if (ft_strncmp(cmd, "unset", 10) == 0 && option == NULL)
+		return (command.i_cmd = 5);
+	if (ft_strncmp(cmd, "env", 10) == 0 && option == NULL)
+		return (command.i_cmd = 6);
+	if (ft_strncmp(cmd, "exit", 10) == 0 && option == NULL)
+		return (command.i_cmd = 7);
+	return (0);
+}
+
 t_command	parse_line(const char *line, t_minishell *shell)
 {
 	t_command	command;
 	char		**command_split;
-	
+
 	command_split = ft_split(line, ' ');
-	command.path = get_cmd_path(command_split[0], shell->env);
-	printf("Command path: %s\n", command.path);
+	if ((is_build_in(command_split[0], command_split[1]) >= 1))
+	{
+		command.path = handle_string(command_split[1]);
+		printf("Build-In: %s\n", command.path);
+	}
+	else
+	{
+		command.path = get_cmd_path(command_split[0], shell->env);
+		printf("Command path: %s\n", command.path);
+	}
 	return (command);
 }
