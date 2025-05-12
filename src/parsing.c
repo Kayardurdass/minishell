@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/12 19:29:48 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/13 01:36:56 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,21 +78,95 @@ int	is_build_in(char *cmd, char *option)
 	return (0);
 }
 
-t_command	parse_line(const char *line, t_minishell *shell)
+int	get_command_count(const char *line)
 {
-	t_command	command;
+	int				i;
+	t_parse_state	state;
+	int				count;
+
+	state = (t_parse_state){0};
+	i = -1;
+	count = 0;
+	while (line[++i])
+	{
+		if (line[i] == '\'' && state.is_in_simple_quotes)
+		{
+			state = (t_parse_state){0};
+		}
+		else if (line[i] == '\'' && !state.is_in_double_quotes)
+		{
+			state = (t_parse_state){0};
+			state.is_in_simple_quotes = 1;
+		}
+		else if (line[i] == '\"' && state.is_in_double_quotes)
+		{
+			state = (t_parse_state){0};
+		}
+		else if (line[i] == '\"' && !state.is_in_double_quotes)
+		{
+			state = (t_parse_state){0};
+			state.is_in_double_quotes = 1;
+		}
+		else if (line[i] == ' ' && state.is_in_space)
+			state = (t_parse_state){0};
+		else if (line[i] == ' ' && !state.is_in_space && !state.is_in_double_quotes && !state.is_in_simple_quotes)
+		{
+			state = (t_parse_state){0};
+			state.is_in_space = 1;
+		}
+		else if (line[i] == '|' && state.is_in_space)
+		{
+			count++;
+			state = (t_parse_state){0};
+			printf("| detected\n");
+		}
+		else if (line[i] == '<' && line[i + 1] == '<' && state.is_in_space)
+		{
+			count++;
+			i++;
+			state = (t_parse_state){0};
+			printf("<< detected\n");
+		}
+		else if (line[i] == '<' && state.is_in_space)
+		{
+			count++;
+			state = (t_parse_state){0};
+			printf("< detected\n");
+		}
+		else if (line[i] == '>' && line[i + 1] == '>' && state.is_in_space)
+		{
+			count++;
+			i++;
+			state = (t_parse_state){0};
+			printf(">> detected\n");
+		}
+		else if (line[i] == '>' && state.is_in_space)
+		{
+			count++;
+			state = (t_parse_state){0};
+			printf("> detected\n");
+		}
+		printf("State: simple: %d double: %d space: %d\n", state.is_in_simple_quotes, state.is_in_double_quotes, state.is_in_space);
+	}
+	return (count);
+}
+
+t_command	*parse_line(const char *line, t_minishell *shell)
+{
+	t_command	*commands;
 	char		**command_split;
 
-	command_split = ft_split(line, ' ');
-	if ((is_build_in(command_split[0], command_split[1]) >= 1))
-	{
-		command.path = handle_string(command_split[1]);
-		printf("Build-In: %s\n", command.path);
-	}
-	else
-	{
-		command.path = get_cmd_path(command_split[0], shell->env);
-		printf("Command path: %s\n", command.path);
-	}
-	return (command);
+	printf("nb commands: %d\n", get_command_count(line));
+	// command_split = ft_split(line, ' ');
+	// if ((is_build_in(command_split[0], command_split[1]) >= 1))
+	// {
+	// 	commands.path = handle_string(command_split[1]);
+	// 	printf("Build-In: %s\n", commands.path);
+	// }
+	// else
+	// {
+	// 	commands.path = get_cmd_path(command_split[0], shell->env);
+	// 	printf("Command path: %s\n", commands.path);
+	// }
+	return (commands);
 }

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/12 19:30:17 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/13 01:17:32 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,20 +31,34 @@ typedef struct s_command
 
 typedef struct s_minishell
 {
-	char	**env;
-	char	*pwd;
+	char		**env;
+	char		*pwd;
+	int			*fds;
+	int			fd_count;
+	int			*pids;
+	int			command_count;
+	t_command	*commands;
 }	t_minishell;
+
+typedef struct s_parse_state
+{
+	int	is_in_space;
+	int	is_in_simple_quotes;
+	int	is_in_double_quotes;
+	int	is_in_letters;
+}	t_parse_state;
 
 // utils.c
 void	free_strs(char **strs);
+void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 
 // parsing.c
-t_command	parse_line(const char *line, t_minishell *shell);
+t_command	*parse_line(const char *line, t_minishell *shell);
 
 // parsing_handling.c
 char	*handle_string(char *string);
 
 // exec.c
-void	exec_command(t_command *commands, t_minishell shell);
+void	exec_commands(t_command *commands, int nb_command, t_minishell shell);
 
 #endif

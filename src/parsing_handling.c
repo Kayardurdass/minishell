@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:27:26 by nsaid             #+#    #+#             */
-/*   Updated: 2025/05/12 19:16:58 by nsaid            ###   ########.fr       */
+/*   Updated: 2025/05/12 20:02:20 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ int count_target(char *string, char c)
     }
     return (i);
 }
+
 int handle_error(char *string)
 {
     // only impair ("") or (')
@@ -47,6 +48,7 @@ char    handle_format(char *string)
     
     
 }
+
 char	*handle_string(char *option, char *string)
 {
     if (handle_error(string) == 1)
@@ -57,4 +59,3 @@ char	*handle_string(char *option, char *string)
 
     return (string);
 }
-
