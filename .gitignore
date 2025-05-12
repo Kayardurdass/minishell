@@ -1,0 +1,4 @@
+*.[oad]
+.cache
+compile_commands.json
+/minishell
