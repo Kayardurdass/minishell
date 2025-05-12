@@ -33,6 +33,7 @@ $(OBJDIR)/%.o: ./src/%.c | $(OBJDIR)
 clean:
 	@echo "$(GREEN)Cleaning up...$(RESET)"
 	@rm -f $(OBJS)
+	@rm -f $(DEPS)
 	@make clean -sC ./libft/
 
 fclean: clean
