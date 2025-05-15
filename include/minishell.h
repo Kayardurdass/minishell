@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/13 01:17:32 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/15 21:57:06 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,14 @@ typedef struct s_parse_state
 	int	is_in_letters;
 }	t_parse_state;
 
+typedef struct s_all
+{
+	t_parse_state *parse_state;
+	t_minishell *minishell;
+	t_command *command;
+} t_all;
+
+
 // utils.c
 void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
@@ -56,7 +64,7 @@ void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 t_command	*parse_line(const char *line, t_minishell *shell);
 
 // parsing_handling.c
-char	*handle_string(char *string);
+char	*handle_string(int i_cmd, char *option, char *arg);
 
 // exec.c
 void	exec_commands(t_command *commands, int nb_command, t_minishell shell);

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/13 01:36:56 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/15 23:52:51 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,10 +57,15 @@ char	*get_cmd_path(char *cmd, char **env)
 	return (free_strs(cmd_paths), NULL);
 }
 
-int	is_build_in(char *cmd, char *option)
+void	handle_option_arg(t_command **command)
+{
+}
+
+int	is_build_in(char *cmd, char *option, char *argument)
 {
 	t_command	command;
 
+	command.i_cmd = 0;
 	if (ft_strncmp(cmd, "echo", 10) == 0 && ft_strncmp(option, "-n", 10) == 0)
 		return (command.i_cmd = 1);
 	if (ft_strncmp(cmd, "cd", 10) == 0 && option)
@@ -78,75 +83,122 @@ int	is_build_in(char *cmd, char *option)
 	return (0);
 }
 
+void	reset_command_count(t_parse_state **state, char c)
+{
+	// echo '' == reset
+	if (c == '\'' && (*state)->is_in_simple_quotes)
+	{
+		**state = (t_parse_state){0};
+	}
+	// echo "" == reset
+	else if (c == '\"' && (*state)->is_in_double_quotes)
+	{
+		**state = (t_parse_state){0};
+	}
+	// echo    f = reset
+	// else if (c = ft_isprint(c) && (*state)->is_in_space)
+	// {
+	// 	**state = (t_parse_state){0};
+	// }
+	// // echo "  " = pass
+	// else if (c == ' ' && (*state)->is_in_space)
+	// {
+	// 	return ;
+	// }
+}
+
+void	init_command_count(t_parse_state **state, char c)
+{
+	// echo ' == init
+	if (c == '\'' && !(*state)->is_in_double_quotes)
+	{
+		**state = (t_parse_state){0};
+		(*state)->is_in_simple_quotes = 1;
+	}
+	// echo " = init
+	else if (c == '\"' && !(*state)->is_in_double_quotes)
+	{
+		**state = (t_parse_state){0};
+		(*state)->is_in_double_quotes = 1;
+	}
+	// echo space && no status = init
+	else if (c == ' ' && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
+	{
+		**state = (t_parse_state){0};
+		(*state)->is_in_space = 1;
+	
+	}
+	// else if (c = ft_isprint(c) && (*state)->is_in_space)
+	// {
+	// 	**state = (t_parse_state){0};
+	// }
+}
+
+void	utils_command_count(t_parse_state **state, char c)
+{
+	reset_command_count(state, c);
+	init_command_count(state, c);
+}
+
+int	utils_command_count_2(t_parse_state **state, char c, char c_1, int *i)
+{
+	if (c == '|' && (*state)->is_in_space)
+	{
+		printf("| detected\n");
+	}
+	else if (c == '<' && c_1 == '<' && (*state)->is_in_space && (*i)++)
+	{
+		printf("<< detected\n");
+	}
+	else if (c == '<' && (*state)->is_in_space)
+	{
+		printf("< detected\n");
+	}
+	else if (c == '>' && c_1 == '>' && (*state)->is_in_space && (*i)++)
+	{
+		printf(">> detected\n");
+	}
+	else if (c == '>' && (*state)->is_in_space)
+	{
+		printf("> detected\n");
+	}
+	else
+		return (0);
+	return (1);
+}
+
+void	*alloc_struct(size_t size)
+{
+	void	*ptr;
+
+	ptr = malloc(size);
+	if (!ptr)
+	{
+		return (NULL);
+	}
+
+	ft_memset(ptr, '\0', size);
+	
+	return (ptr);
+}
+
+// void	free_struct()
+
 int	get_command_count(const char *line)
 {
 	int				i;
-	t_parse_state	state;
+	t_parse_state	*state;
 	int				count;
 
-	state = (t_parse_state){0};
+	state = alloc_struct(sizeof(t_parse_state));
 	i = -1;
 	count = 0;
 	while (line[++i])
 	{
-		if (line[i] == '\'' && state.is_in_simple_quotes)
-		{
-			state = (t_parse_state){0};
-		}
-		else if (line[i] == '\'' && !state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_simple_quotes = 1;
-		}
-		else if (line[i] == '\"' && state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-		}
-		else if (line[i] == '\"' && !state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_double_quotes = 1;
-		}
-		else if (line[i] == ' ' && state.is_in_space)
-			state = (t_parse_state){0};
-		else if (line[i] == ' ' && !state.is_in_space && !state.is_in_double_quotes && !state.is_in_simple_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_space = 1;
-		}
-		else if (line[i] == '|' && state.is_in_space)
-		{
-			count++;
-			state = (t_parse_state){0};
-			printf("| detected\n");
-		}
-		else if (line[i] == '<' && line[i + 1] == '<' && state.is_in_space)
-		{
-			count++;
-			i++;
-			state = (t_parse_state){0};
-			printf("<< detected\n");
-		}
-		else if (line[i] == '<' && state.is_in_space)
-		{
-			count++;
-			state = (t_parse_state){0};
-			printf("< detected\n");
-		}
-		else if (line[i] == '>' && line[i + 1] == '>' && state.is_in_space)
-		{
-			count++;
-			i++;
-			state = (t_parse_state){0};
-			printf(">> detected\n");
-		}
-		else if (line[i] == '>' && state.is_in_space)
-		{
-			count++;
-			state = (t_parse_state){0};
-			printf("> detected\n");
-		}
-		printf("State: simple: %d double: %d space: %d\n", state.is_in_simple_quotes, state.is_in_double_quotes, state.is_in_space);
+		utils_command_count(&state, line[i]);
+		if (utils_command_count_2(&state, line[i], line[i + 1], &i) == 1 && count++)
+			*state = (t_parse_state){0};
+		printf("State: simple: %d double: %d space: %d\n",(*state).is_in_simple_quotes, (*state).is_in_double_quotes,(*state).is_in_space);
 	}
 	return (count);
 }

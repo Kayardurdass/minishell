@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:27:26 by nsaid             #+#    #+#             */
-/*   Updated: 2025/05/12 20:02:20 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/15 18:17:20 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,24 +38,21 @@ int handle_error(char *string)
     return (0);
 }
 
-char    handle_format(char *string)
-{
-    // ignore (') '"''g''"' -> "g"
-    if ()
-    {
-        /* code */
-    }
-    
-    
-}
+// char    handle_format(char *string)
+// {
+//     // ignore (') '"''g''"' -> "g"
+//     if ()
+//     {
+//         /* code */
+//     }
 
 char	*handle_string(char *option, char *string)
 {
-    if (handle_error(string) == 1)
+    if (handle_error(arg) == 1)
         printf("Error :handle_error\n");
     // ignore (") (') echo a"a"a -> aaa
     // ignore echo hi;/
-    // only double \\
+    // only double 
 
     return (string);
 }
