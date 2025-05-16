@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   parsing.c                                          :+:      :+:    :+:   */
+/*   parsing.line[*i]                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/15 23:52:51 by nsaid            ###   ########.fr       */
+/*   Updated: 2025/05/16 22:17:12 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,82 +83,182 @@ int	is_build_in(char *cmd, char *option, char *argument)
 	return (0);
 }
 
-void	reset_command_count(t_parse_state **state, char c)
+// is_min = 1 (init), is_max = 2 (reset);
+void	define_extract_condition(t_parse_state **state, int i, const char *line, int is_value)
 {
-	// echo '' == reset
-	if (c == '\'' && (*state)->is_in_simple_quotes)
+
+	// init or reset;
+	if ((*state)->max == 0 && (*state)->min == 0)
 	{
+		(*state)->max = -1;
+		(*state)->min = -1;
+	}
+	
+	// init case;
+	if ((*state)->max && (*state)->min == -1)
+	{
+		(*state)->max = -1;
+	}
+	
+	// avoid conflit;
+	if (is_value == 2 && (*state)->min >= 0 && (*state)->max == -1)
+	{
+		(*state)->max = i;
+	}
+	else if (is_value == 1 && (*state)->min == -1 && (*state)->max == -1)
+	{
+		(*state)->min = i;
+	}
+	// extract
+	if ((*state)->min != -1 && (*state)->max != -1)
+	{
+		printf("My_Line:%s\n", line);
+		printf("\n*Extracted* :%s<- | index:%d min:%d max;%d\n\n", ft_substr(line, (*state)->min, (*state)->max), i, (*state)->min, (*state)->max);
+		(*state)->max = -1;
+		(*state)->min = -1;
+	}
+	
+}
+
+int	reset_command_count(t_parse_state **state, int *i, const char *line)
+{
+	printf("Character:%c<- nxt_character :%c<- index:%d<- length :%zu<-\n", line[*i], line[*i + 1], *i, ft_strlen(line));
+	// echo '' == reset 2
+	if (line[*i] == '\'' && (*state)->is_in_simple_quotes)
+	{
+		printf("->Reset 1\n");
 		**state = (t_parse_state){0};
 	}
-	// echo "" == reset
-	else if (c == '\"' && (*state)->is_in_double_quotes)
+	// echo "" == reset 2
+	else if (line[*i] == '\"' && (*state)->is_in_double_quotes)
 	{
+		printf("->Reset 2\n %c", line[*i]);
+		define_extract_condition(state, *i, line, 2);
+		(*state)->is_in_double_quotes = 0;
+	}
+	else if (line[*i] != ' ' && (*state)->is_in_space)
+	{
+		printf("->Reset 3\n");
 		**state = (t_parse_state){0};
 	}
+	else if(line[*i] == ' ' && (*state)->is_in_word && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
+	{
+		printf("->Reset 4\n");
+		define_extract_condition(state, *i, line, 2);
+		(*state)->is_in_word = 0;
+	}
+	else if(*i == ft_strlen(line) - 1)
+	{
+		printf("->Reset 5\n");
+		define_extract_condition(state, (*i) + 1, line, 2);
+	}
+	else
+		return (0);
+	return (1);
+	
 	// echo    f = reset
-	// else if (c = ft_isprint(c) && (*state)->is_in_space)
+	// else if (line[*i] = ft_isprint(c) && (*state)->is_in_space)
 	// {
 	// 	**state = (t_parse_state){0};
 	// }
 	// // echo "  " = pass
-	// else if (c == ' ' && (*state)->is_in_space)
-	// {
-	// 	return ;
-	// }
 }
 
-void	init_command_count(t_parse_state **state, char c)
+int	init_command_count(t_parse_state **state, int *i, const char *line)
 {
+	printf("Character:%c<- nxt_character :%c<- index:%d<- length :%zu<-\n", line[*i], line[*i + 1], *i, ft_strlen(line));
 	// echo ' == init
-	if (c == '\'' && !(*state)->is_in_double_quotes)
+	if (line[*i] == '\'' && !(*state)->is_in_double_quotes)
 	{
-		**state = (t_parse_state){0};
+		printf("->Init 1\n");
 		(*state)->is_in_simple_quotes = 1;
 	}
 	// echo " = init
-	else if (c == '\"' && !(*state)->is_in_double_quotes)
+	else if (line[*i] == '\"' && !(*state)->is_in_double_quotes)
 	{
-		**state = (t_parse_state){0};
+		printf("->Init 2\n");
+		define_extract_condition(state, *i, line, 1);
 		(*state)->is_in_double_quotes = 1;
 	}
 	// echo space && no status = init
-	else if (c == ' ' && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
+	else if (line[*i] == ' ' && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
 	{
-		**state = (t_parse_state){0};
+		printf("->Init 3\n");
 		(*state)->is_in_space = 1;
-	
 	}
-	// else if (c = ft_isprint(c) && (*state)->is_in_space)
+	else if(ft_isprint(line[*i]) && !(*state)->is_in_word && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
+	{
+		printf("->Init 4\n");
+		define_extract_condition(state, *i, line, 1);
+		(*state)->is_in_word = 1;
+	}
+	else
+		return (0);
+	return (1);
+	// else if (line[*i] = ft_isprint(c) && (*state)->is_in_space)
 	// {
 	// 	**state = (t_parse_state){0};
 	// }
 }
+// int	reset_two_command_count(t_parse_state **state, int *i, const char *line)
+// {
+// 	printf("Character:%c<- nxt_character :%c<- index:%d<- length :%zu<-\n", line[*i], line[*i + 1], *i, ft_strlen(line));
+// 	if (line[*i] == ' ' && (*state)->is_in_word && !(*state)->is_in_space)
+// 	{
+// 		(*state)->is_in_word = 0;
+// 		(*state)->is_in_space = 1;
+// 	}
+// 	else if (line[*i] == ' ' && (*state)->is_in_word && (*state)->is_in_space)
+// 	{
+// 		/
+// 	}
+	
+// 	else
+// 		return (0);
+// 	return (1);
+	
+// 	// echo    f = reset
+// 	// else if (line[*i] = ft_isprint(c) && (*state)->is_in_space)
+// 	// {
+// 	// 	**state = (t_parse_state){0};
+// 	// }
+// 	// // echo "  " = pass
+// }
 
-void	utils_command_count(t_parse_state **state, char c)
+void	utils_command_count(t_parse_state **state, int *i, const char *line)
 {
-	reset_command_count(state, c);
-	init_command_count(state, c);
+	if(reset_command_count(state, i, line) == 1)
+	{
+		printf("\nRESET:%c<-\n", line[*i]);
+	}
+	else if (init_command_count(state, i, line) == 1)
+	{
+		printf("\nINIT:%c<-\n", line[*i]);
+	}
+	else
+		printf("\nPASS:%c<-\n", line[*i]);
+	printf("==========================================\n\n\n");
 }
 
-int	utils_command_count_2(t_parse_state **state, char c, char c_1, int *i)
+int	utils_command_count_2(t_parse_state **state, const char *line, int *i)
 {
-	if (c == '|' && (*state)->is_in_space)
+	if (line[*i] == '|' && (*state)->is_in_space)
 	{
 		printf("| detected\n");
 	}
-	else if (c == '<' && c_1 == '<' && (*state)->is_in_space && (*i)++)
+	else if (line[*i] == '<' && line[*i + 1] == '<' && (*state)->is_in_space && (*i)++)
 	{
 		printf("<< detected\n");
 	}
-	else if (c == '<' && (*state)->is_in_space)
+	else if (line[*i] == '<' && (*state)->is_in_space)
 	{
 		printf("< detected\n");
 	}
-	else if (c == '>' && c_1 == '>' && (*state)->is_in_space && (*i)++)
+	else if (line[*i] == '>' && line[*i + 1] == '>' && (*state)->is_in_space && (*i)++)
 	{
 		printf(">> detected\n");
 	}
-	else if (c == '>' && (*state)->is_in_space)
+	else if (line[*i] == '>' && (*state)->is_in_space)
 	{
 		printf("> detected\n");
 	}
@@ -191,14 +291,17 @@ int	get_command_count(const char *line)
 	int				count;
 
 	state = alloc_struct(sizeof(t_parse_state));
+	if (!state)
+		return (-1);
+	state->length = ft_strlen(line);
 	i = -1;
 	count = 0;
 	while (line[++i])
 	{
-		utils_command_count(&state, line[i]);
-		if (utils_command_count_2(&state, line[i], line[i + 1], &i) == 1 && count++)
+		utils_command_count(&state, &i, line);
+		if (utils_command_count_2(&state, line, &i) == 1 && count++)
 			*state = (t_parse_state){0};
-		printf("State: simple: %d double: %d space: %d\n",(*state).is_in_simple_quotes, (*state).is_in_double_quotes,(*state).is_in_space);
+		printf("State: word:%d simple: %d double: %d space: %d To Extract: min: %d max: %d\n",(*state).is_in_word, (*state).is_in_simple_quotes, (*state).is_in_double_quotes,(*state).is_in_space, (*state).min, (*state).max);
 	}
 	return (count);
 }

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/15 21:57:06 by nsaid            ###   ########.fr       */
+/*   Updated: 2025/05/16 23:46:47 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,10 @@ typedef struct s_parse_state
 	int	is_in_space;
 	int	is_in_simple_quotes;
 	int	is_in_double_quotes;
-	int	is_in_letters;
+	int	is_in_word;
+	int	min;
+	int	max;
+	int	length;
 }	t_parse_state;
 
 typedef struct s_all

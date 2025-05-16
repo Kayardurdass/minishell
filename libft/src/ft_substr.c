@@ -3,20 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   ft_substr.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
+/*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/07 05:30:02 by uanglade          #+#    #+#             */
-/*   Updated: 2024/11/13 02:48:41 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/16 21:54:53 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../include/libft.h"
+#include <stdio.h>
 
 char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
-	unsigned int		i;
-	unsigned int		j;
-	char				*ret;
+	unsigned int	i;
+	unsigned int	j;
+	char			*ret;
 
 	if (!s)
 		return (NULL);
