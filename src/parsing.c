@@ -82,6 +82,13 @@ int	is_build_in(char *cmd, char *option, char *argument)
 		return (command.i_cmd = 7);
 	return (0);
 }
+void	set_state_zero(t_parse_state **state)
+{
+	(*state)->is_in_double_quotes = 0;
+	(*state)->is_in_simple_quotes = 0;
+	(*state)->is_in_space = 0;
+	(*state)->is_in_word = 0;
+}
 
 // is_min = 1 (init), is_max = 2 (reset);
 void	define_extract_condition(t_parse_state **state, int i, const char *line, int is_value)
@@ -110,42 +117,36 @@ void	define_extract_condition(t_parse_state **state, int i, const char *line, in
 		(*state)->min = i;
 	}
 	// extract
+	printf("My_Line:%s\n", line);
 	if ((*state)->min != -1 && (*state)->max != -1)
-	{
-		printf("My_Line:%s\n", line);
-		printf("\n*Extracted* :%s<- | index:%d min:%d max;%d\n\n", ft_substr(line, (*state)->min, (*state)->max), i, (*state)->min, (*state)->max);
+	{	
+		printf("\n*Extracted(top)* :%s<- | min:%d max;%d\n\n", ft_substr(line, (*state)->min, (*state)->max - (*state)->min) , (*state)->min, (*state)->max);
 		(*state)->max = -1;
 		(*state)->min = -1;
 	}
-	
 }
 
 int	reset_command_count(t_parse_state **state, int *i, const char *line)
 {
 	printf("Character:%c<- nxt_character :%c<- index:%d<- length :%zu<-\n", line[*i], line[*i + 1], *i, ft_strlen(line));
-	// echo '' == reset 2
 	if (line[*i] == '\'' && (*state)->is_in_simple_quotes)
 	{
 		printf("->Reset 1\n");
-		**state = (t_parse_state){0};
 	}
 	// echo "" == reset 2
-	else if (line[*i] == '\"' && (*state)->is_in_double_quotes)
+	else if (line[*i] == '\"' && (*state)->is_in_double_quotes && !(*state)->is_in_word)
 	{
 		printf("->Reset 2\n %c", line[*i]);
-		define_extract_condition(state, *i, line, 2);
-		(*state)->is_in_double_quotes = 0;
+		define_extract_condition(state, *i - 1, line, 2);
 	}
 	else if (line[*i] != ' ' && (*state)->is_in_space)
 	{
 		printf("->Reset 3\n");
-		**state = (t_parse_state){0};
 	}
 	else if(line[*i] == ' ' && (*state)->is_in_word && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
 	{
 		printf("->Reset 4\n");
 		define_extract_condition(state, *i, line, 2);
-		(*state)->is_in_word = 0;
 	}
 	else if(*i == ft_strlen(line) - 1)
 	{
@@ -154,6 +155,7 @@ int	reset_command_count(t_parse_state **state, int *i, const char *line)
 	}
 	else
 		return (0);
+	set_state_zero(state);
 	return (1);
 	
 	// echo    f = reset
@@ -170,6 +172,7 @@ int	init_command_count(t_parse_state **state, int *i, const char *line)
 	// echo ' == init
 	if (line[*i] == '\'' && !(*state)->is_in_double_quotes)
 	{
+		set_state_zero(state);
 		printf("->Init 1\n");
 		(*state)->is_in_simple_quotes = 1;
 	}
@@ -178,16 +181,19 @@ int	init_command_count(t_parse_state **state, int *i, const char *line)
 	{
 		printf("->Init 2\n");
 		define_extract_condition(state, *i, line, 1);
+		set_state_zero(state);
 		(*state)->is_in_double_quotes = 1;
 	}
 	// echo space && no status = init
 	else if (line[*i] == ' ' && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
 	{
+		set_state_zero(state);
 		printf("->Init 3\n");
 		(*state)->is_in_space = 1;
 	}
 	else if(ft_isprint(line[*i]) && !(*state)->is_in_word && !(*state)->is_in_space && !(*state)->is_in_double_quotes && !(*state)->is_in_simple_quotes)
 	{
+		set_state_zero(state);
 		printf("->Init 4\n");
 		define_extract_condition(state, *i, line, 1);
 		(*state)->is_in_word = 1;

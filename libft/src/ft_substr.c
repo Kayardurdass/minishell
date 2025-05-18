@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/11/07 05:30:02 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/16 21:54:53 by nsaid            ###   ########.fr       */
+/*   Updated: 2025/05/18 22:53:39 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 	unsigned int	j;
 	char			*ret;
 
+	ret = NULL;
 	if (!s)
 		return (NULL);
 	if (len <= 0 || ft_strlen(s) < start)
