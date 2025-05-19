@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/13 01:17:32 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/19 02:51:34 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,12 +40,12 @@ typedef struct s_minishell
 	t_command	*commands;
 }	t_minishell;
 
-typedef struct s_parse_state
+typedef enum e_parse_state
 {
-	int	is_in_space;
-	int	is_in_simple_quotes;
-	int	is_in_double_quotes;
-	int	is_in_letters;
+	S_SINGLE_QUOTE,
+	S_DOUBLE_QUOTE,
+	S_SPACE,
+	S_NONE
 }	t_parse_state;
 
 // utils.c

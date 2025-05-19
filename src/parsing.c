@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/13 01:36:56 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/19 05:33:56 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,95 +78,128 @@ int	is_build_in(char *cmd, char *option)
 	return (0);
 }
 
+int	get_line_length(const char *line)
+{
+	int				i;
+	t_parse_state	state;
+	int				count;
+
+	i = -1;
+	count = 0;
+	state = S_NONE;
+	while (line[++i])
+	{
+		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
+			count++;
+		if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
+			state = S_SPACE;
+		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
+			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
+		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
+			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
+		else
+			count++;
+	}
+	return (count);
+}
+
 int	get_command_count(const char *line)
 {
 	int				i;
 	t_parse_state	state;
 	int				count;
 
-	state = (t_parse_state){0};
 	i = -1;
-	count = 0;
+	count = 1;
+	state = S_NONE;
 	while (line[++i])
 	{
-		if (line[i] == '\'' && state.is_in_simple_quotes)
-		{
-			state = (t_parse_state){0};
-		}
-		else if (line[i] == '\'' && !state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_simple_quotes = 1;
-		}
-		else if (line[i] == '\"' && state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-		}
-		else if (line[i] == '\"' && !state.is_in_double_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_double_quotes = 1;
-		}
-		else if (line[i] == ' ' && state.is_in_space)
-			state = (t_parse_state){0};
-		else if (line[i] == ' ' && !state.is_in_space && !state.is_in_double_quotes && !state.is_in_simple_quotes)
-		{
-			state = (t_parse_state){0};
-			state.is_in_space = 1;
-		}
-		else if (line[i] == '|' && state.is_in_space)
-		{
+		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
 			count++;
-			state = (t_parse_state){0};
-			printf("| detected\n");
-		}
-		else if (line[i] == '<' && line[i + 1] == '<' && state.is_in_space)
-		{
-			count++;
-			i++;
-			state = (t_parse_state){0};
-			printf("<< detected\n");
-		}
-		else if (line[i] == '<' && state.is_in_space)
-		{
-			count++;
-			state = (t_parse_state){0};
-			printf("< detected\n");
-		}
-		else if (line[i] == '>' && line[i + 1] == '>' && state.is_in_space)
-		{
-			count++;
-			i++;
-			state = (t_parse_state){0};
-			printf(">> detected\n");
-		}
-		else if (line[i] == '>' && state.is_in_space)
-		{
-			count++;
-			state = (t_parse_state){0};
-			printf("> detected\n");
-		}
-		printf("State: simple: %d double: %d space: %d\n", state.is_in_simple_quotes, state.is_in_double_quotes, state.is_in_space);
+		if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
+			state = S_SPACE;
+		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
+			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
+		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
+			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
 	}
 	return (count);
+}
+
+char	**split_oeoe(char *line, int len, int nb_args)
+{
+	char	**ret;
+	int		i;
+	int		j;
+
+	ret = (char**)ft_calloc(nb_args + 1, sizeof(char*));
+	if (!ret)
+		return (NULL);
+	i = 0;
+	j = -1;
+	while (i < len)
+	{
+		ret[++j] = ft_strdup(line + i);
+		if (!ret[j])
+			return (free_strs(ret), NULL);
+		i += ft_strlen(ret[j]) + 1;
+	}
+	return (ret);
+}
+
+char	**get_line_unquoted(const char *line)
+{
+	int				i;
+	t_parse_state	state;
+	char			*ret;
+	int				len;
+	int				nb_split;
+	int				j;
+
+	len = get_line_length(line);
+	ret = (char*)ft_calloc(len + 1, sizeof(char));
+	if (!ret)
+		return (NULL);
+	i = -1;
+	state = S_NONE;
+	j = -1;
+	nb_split = 1;
+	while (line[++i])
+	{
+		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
+		{
+			ret[++j] = '\0';
+			nb_split++;
+			state = S_SPACE;
+		}
+		else if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
+			state = S_SPACE;
+		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
+			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
+		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
+			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
+		else
+		{
+			state = S_NONE;
+			ret[++j] = line[i];
+		}
+	}
+	printf("Line: %s\n", line);
+	printf("nb_args: %d\n", nb_split);
+	printf("len: %d\n", len);
+	return (split_oeoe(ret, len, nb_split));
 }
 
 t_command	*parse_line(const char *line, t_minishell *shell)
 {
 	t_command	*commands;
 	char		**command_split;
+	int			command_count;
+	int			i;
 
-	printf("nb commands: %d\n", get_command_count(line));
-	// command_split = ft_split(line, ' ');
-	// if ((is_build_in(command_split[0], command_split[1]) >= 1))
-	// {
-	// 	commands.path = handle_string(command_split[1]);
-	// 	printf("Build-In: %s\n", commands.path);
-	// }
-	// else
-	// {
-	// 	commands.path = get_cmd_path(command_split[0], shell->env);
-	// 	printf("Command path: %s\n", commands.path);
-	// }
+	command_split = get_line_unquoted(line);
+	i = -1;
+	while (command_split[++i])
+		printf("args: %s\n", command_split[i]);
 	return (commands);
 }
