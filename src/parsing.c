@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/19 05:33:56 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/20 05:57:01 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,35 @@ int	is_build_in(char *cmd, char *option)
 	return (0);
 }
 
-int	get_line_length(const char *line)
+void	handle_case(char c, int *count, t_parse_state *st, int *nb_split)
+{
+	if (c == ' ' && *st != S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
+	{
+		(*count)++;
+		(*nb_split)++;
+		*st = S_SPACE;
+	}
+	else if (c == ' ' && (*st == S_SINGLE || *st == S_DOUBLE))
+		(*count)++;
+	else if (c == ' ' && *st != S_DOUBLE && *st != S_SINGLE)
+		*st = S_SPACE;
+	else if (c == '\'' && *st != S_SINGLE && *st == S_DOUBLE && *st != S_SPACE)
+		(*count)++;
+	else if (c == '\'' && *st != S_DOUBLE)
+		*st = (*st == S_SINGLE) * S_NONE + (*st != S_SINGLE) * S_SINGLE;
+	else if (c == '\"' && *st == S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
+		(*count)++;
+	else if (c == '\"' && *st != S_SINGLE)
+		*st = (*st == S_DOUBLE) * S_NONE + (*st != S_DOUBLE) * S_DOUBLE;
+	else
+	{
+		(*count)++;
+		*st = (*st != S_DOUBLE && *st != S_SINGLE) * S_NONE + (*st
+			== S_SINGLE) * S_SINGLE + (*st == S_DOUBLE) * S_DOUBLE;
+	}
+}
+
+int	get_line_length(const char *line, int *nb_split)
 {
 	int				i;
 	t_parse_state	state;
@@ -87,41 +115,10 @@ int	get_line_length(const char *line)
 	i = -1;
 	count = 0;
 	state = S_NONE;
+	*nb_split = 1;
 	while (line[++i])
 	{
-		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
-			count++;
-		if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
-			state = S_SPACE;
-		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
-			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
-		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
-			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
-		else
-			count++;
-	}
-	return (count);
-}
-
-int	get_command_count(const char *line)
-{
-	int				i;
-	t_parse_state	state;
-	int				count;
-
-	i = -1;
-	count = 1;
-	state = S_NONE;
-	while (line[++i])
-	{
-		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
-			count++;
-		if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
-			state = S_SPACE;
-		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
-			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
-		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
-			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
+		handle_case(line[i], &count, &state, nb_split);
 	}
 	return (count);
 }
@@ -137,56 +134,61 @@ char	**split_oeoe(char *line, int len, int nb_args)
 		return (NULL);
 	i = 0;
 	j = -1;
-	while (i < len)
+	while (++j < nb_args)
 	{
-		ret[++j] = ft_strdup(line + i);
+		ret[j] = ft_strdup(&line[i]);
 		if (!ret[j])
 			return (free_strs(ret), NULL);
 		i += ft_strlen(ret[j]) + 1;
 	}
+	free(line);
 	return (ret);
+}
+
+void	handle_case2(char c, char *ret, t_parse_state *st, int *j)
+{
+
+	if (c == ' ' && *st != S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
+	{
+		ret[(*j)++] = '\0';
+		*st = S_SPACE;
+	}
+	else if (c == ' ' && (*st == S_SINGLE || *st == S_DOUBLE))
+		ret[(*j)++] = c;
+	else if (c == ' ' && *st != S_DOUBLE && *st != S_SINGLE)
+		*st = S_SPACE;
+	else if (c == '\'' && *st != S_SINGLE && *st == S_DOUBLE && *st != S_SPACE)
+		ret[(*j)++] = c;
+	else if (c == '\'' && *st != S_DOUBLE)
+		*st = (*st == S_SINGLE) * S_NONE + (*st != S_SINGLE) * S_SINGLE;
+	else if (c == '\"' && *st == S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
+		ret[(*j)++] = c;
+	else if (c == '\"' && *st != S_SINGLE)
+		*st = (*st == S_DOUBLE) * S_NONE + (*st != S_DOUBLE) * S_DOUBLE;
+	else
+		ret[(*j)++] = c;
 }
 
 char	**get_line_unquoted(const char *line)
 {
-	int				i;
+	int				ij[2];
 	t_parse_state	state;
 	char			*ret;
 	int				len;
 	int				nb_split;
-	int				j;
 
-	len = get_line_length(line);
+	len = get_line_length(line, &nb_split);
 	ret = (char*)ft_calloc(len + 1, sizeof(char));
 	if (!ret)
 		return (NULL);
-	i = -1;
+	ij[0] = -1;
 	state = S_NONE;
-	j = -1;
-	nb_split = 1;
-	while (line[++i])
+	ij[1]= 0;
+	while (line[++ij[0]])
 	{
-		if (line[i] == ' ' && state != S_SINGLE_QUOTE && state != S_DOUBLE_QUOTE && state != S_SPACE)
-		{
-			ret[++j] = '\0';
-			nb_split++;
-			state = S_SPACE;
-		}
-		else if (line[i] == ' ' && state != S_DOUBLE_QUOTE && state != S_SINGLE_QUOTE)
-			state = S_SPACE;
-		else if (line[i] == '\'' && state != S_DOUBLE_QUOTE)
-			state = (state == S_SINGLE_QUOTE) * S_NONE + (state != S_SINGLE_QUOTE) * S_SINGLE_QUOTE;
-		else if (line[i] == '\"' && state != S_SINGLE_QUOTE)
-			state = (state == S_DOUBLE_QUOTE) * S_NONE + (state != S_DOUBLE_QUOTE) * S_DOUBLE_QUOTE;
-		else
-		{
-			state = S_NONE;
-			ret[++j] = line[i];
-		}
+		handle_case2(line[ij[0]], ret, &state, &ij[1]);
 	}
-	printf("Line: %s\n", line);
-	printf("nb_args: %d\n", nb_split);
-	printf("len: %d\n", len);
+	printf("len: %d\nnb_args: %d\n", len, nb_split);
 	return (split_oeoe(ret, len, nb_split));
 }
 
@@ -198,8 +200,11 @@ t_command	*parse_line(const char *line, t_minishell *shell)
 	int			i;
 
 	command_split = get_line_unquoted(line);
+	if (!command_split)
+		return (NULL);
 	i = -1;
 	while (command_split[++i])
 		printf("args: %s\n", command_split[i]);
+	free_strs(command_split);
 	return (commands);
 }

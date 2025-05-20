@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/19 02:51:34 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/05/20 05:54:27 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,8 +42,8 @@ typedef struct s_minishell
 
 typedef enum e_parse_state
 {
-	S_SINGLE_QUOTE,
-	S_DOUBLE_QUOTE,
+	S_SINGLE,
+	S_DOUBLE,
 	S_SPACE,
 	S_NONE
 }	t_parse_state;
