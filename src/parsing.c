@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/20 05:57:01 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/16 22:44:26 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,154 +57,263 @@ char	*get_cmd_path(char *cmd, char **env)
 	return (free_strs(cmd_paths), NULL);
 }
 
-int	is_build_in(char *cmd, char *option)
+t_state	get_state(char *line, char *address)
 {
-	t_command	command;
+	int		i;
+	t_state	state;
 
-	if (ft_strncmp(cmd, "echo", 10) == 0 && ft_strncmp(option, "-n", 10) == 0)
-		return (command.i_cmd = 1);
-	if (ft_strncmp(cmd, "cd", 10) == 0 && option)
-		return (command.i_cmd = 2);
-	if (ft_strncmp(cmd, "pwd", 10) == 0 && option == NULL)
-		return (command.i_cmd = 3);
-	if (ft_strncmp(cmd, "export", 10) == 0 && option == NULL)
-		return (command.i_cmd = 4);
-	if (ft_strncmp(cmd, "unset", 10) == 0 && option == NULL)
-		return (command.i_cmd = 5);
-	if (ft_strncmp(cmd, "env", 10) == 0 && option == NULL)
-		return (command.i_cmd = 6);
-	if (ft_strncmp(cmd, "exit", 10) == 0 && option == NULL)
-		return (command.i_cmd = 7);
-	return (0);
-}
-
-void	handle_case(char c, int *count, t_parse_state *st, int *nb_split)
-{
-	if (c == ' ' && *st != S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
-	{
-		(*count)++;
-		(*nb_split)++;
-		*st = S_SPACE;
-	}
-	else if (c == ' ' && (*st == S_SINGLE || *st == S_DOUBLE))
-		(*count)++;
-	else if (c == ' ' && *st != S_DOUBLE && *st != S_SINGLE)
-		*st = S_SPACE;
-	else if (c == '\'' && *st != S_SINGLE && *st == S_DOUBLE && *st != S_SPACE)
-		(*count)++;
-	else if (c == '\'' && *st != S_DOUBLE)
-		*st = (*st == S_SINGLE) * S_NONE + (*st != S_SINGLE) * S_SINGLE;
-	else if (c == '\"' && *st == S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
-		(*count)++;
-	else if (c == '\"' && *st != S_SINGLE)
-		*st = (*st == S_DOUBLE) * S_NONE + (*st != S_DOUBLE) * S_DOUBLE;
-	else
-	{
-		(*count)++;
-		*st = (*st != S_DOUBLE && *st != S_SINGLE) * S_NONE + (*st
-			== S_SINGLE) * S_SINGLE + (*st == S_DOUBLE) * S_DOUBLE;
-	}
-}
-
-int	get_line_length(const char *line, int *nb_split)
-{
-	int				i;
-	t_parse_state	state;
-	int				count;
-
-	i = -1;
-	count = 0;
 	state = S_NONE;
-	*nb_split = 1;
+	i = -1;
+	while (&line[++i] != address + 1)
+	{
+		if (line[i] == '\"' && state == S_DOUBLE)
+			state = S_NONE;
+		else if (line[i] == '\"' && (state == S_NONE || state == S_SPACE))
+			state = S_DOUBLE;
+		if (line[i] == '\'' && state == S_SINGLE)
+			state = S_NONE;
+		else if (line[i] == '\'' && (state == S_NONE || state == S_SPACE))
+			state = S_SINGLE;
+		if (line[i] == ' ' && (state == S_SPACE || state == S_NONE))
+			state = S_SPACE;
+		else if (state != S_SINGLE && state != S_DOUBLE)
+			state = S_NONE;
+	}
+	return (state);
+}
+
+int	count_split_pipes(char *line)
+{
+	t_state	state;
+	int		i;
+	int		count;
+
+	state = S_NONE;
+	i = -1;
+	count = 1;
 	while (line[++i])
 	{
-		handle_case(line[i], &count, &state, nb_split);
+		state = get_state(line, &line[i]);
+		if ((state == S_SPACE || state == S_NONE) && line[i] == '|')
+		{
+			line[i] = 0;
+			count++;
+		}
 	}
 	return (count);
 }
 
-char	**split_oeoe(char *line, int len, int nb_args)
+char	**split_line_pipes(char *line)
 {
-	char	**ret;
+	int		count;
+	char	**split;
 	int		i;
 	int		j;
+	t_state	state;
 
-	ret = (char**)ft_calloc(nb_args + 1, sizeof(char*));
-	if (!ret)
+	count = count_split_pipes(line);
+	printf("Split count: %d\n", count);
+	split = ft_calloc(count + 1, sizeof(char*));
+	if (!split)
+		return (NULL);
+	j = -1;
+	i = 0;
+	while (++j < count)
+	{
+		split[j] = ft_strtrim(&line[i], " ");
+		if (!split[j])
+			return (free_strs(split), NULL);
+		i += ft_strlen(&line[i]) + 1;
+	}
+	return (split);
+}
+
+int	count_split_spaces(char *line)
+{
+	int		count;
+	int		i;
+	t_state	state;
+
+	i = 0;
+	state = S_NONE;
+	count = 1;
+	while (line[i] && get_state(line, &line[i]) == S_SPACE)
+		line[i++] = 0;
+	while (line[++i])
+	{
+		state = get_state(line, &line[i]);
+		if (state == S_SPACE)
+		{
+			count++;
+			while (line[i] && get_state(line, &line[i]) == S_SPACE)
+				line[i++] = 0;
+		}
+	}
+	printf("COUNT: %d\n", count);
+	return (count);
+}
+
+char	**remove_spaces(char *line)
+{
+	int		len;
+	char	**split;
+	int		i;
+	int		j;
+	int		count;
+
+	len = ft_strlen(line);
+	count = count_split_spaces(line);
+	split = ft_calloc(count + 1, sizeof(char*));
+	if (!split)
 		return (NULL);
 	i = 0;
 	j = -1;
-	while (++j < nb_args)
+	while (line[i] == 0 && i < len)
+		i++;
+	while (++j < count)
 	{
-		ret[j] = ft_strdup(&line[i]);
-		if (!ret[j])
-			return (free_strs(ret), NULL);
-		i += ft_strlen(ret[j]) + 1;
+		split[j] = ft_strdup(&line[i]);
+		if (!split[j])
+			return (free_strs(split), NULL);
+		i += ft_strlen(split[j]);
+		while (line[i] == 0 && i < len)
+			i++;
 	}
-	free(line);
-	return (ret);
+	return (split);
+}
+//
+// int	strslen(char **strs)
+// {
+// 	int	i;
+// 	int	j;
+// 	int	count;
+//
+// 	i = -1;
+// 	while (strs[++i])
+// 	{
+// 		j = -1;
+// 		while (strs[i][++j])
+// 			count++;
+// 	}
+// 	return (count);
+// }
+//
+// char	*combine_split(char **split)
+// {
+// 	char	*ret;
+// 	int		count;
+// 	int		i;
+// 	int		j;
+// 	int		k;
+//
+// 	count = strslen(split);
+// 	ret = ft_calloc(count + 1, sizeof(char));
+// 	i = -1;
+// 	while (split[++i])
+// 	{
+// 		j = -1;
+// 		k = -1;
+// 		while (split[i][++j])
+// 	}
+// 	return (ret);
+// }
+
+int	count_redir_count(char **line)
+{
+	int		i;
+	int		j;
+	int		count;
+	t_state	state;
+
+	i = -1;
+	count = 0;
+	while (line[++i])
+	{
+		j = -1;
+		while (line[i][++j])
+		{
+			state = get_state(line[i], &line[i][j]);
+			if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] == '>')
+			{
+				count++;
+				j++;
+			}
+			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] == '<')
+			{
+				count++;
+				j++;
+			}
+			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] != '<')
+				count++;
+			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] != '>')
+				count++;
+		}
+	}
+	return (count);
 }
 
-void	handle_case2(char c, char *ret, t_parse_state *st, int *j)
+char	**split_redirections(char **line)
 {
+	int		i;
+	int		j;
+	int		k;
+	int		count;
+	char	**split;
 
-	if (c == ' ' && *st != S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
-	{
-		ret[(*j)++] = '\0';
-		*st = S_SPACE;
-	}
-	else if (c == ' ' && (*st == S_SINGLE || *st == S_DOUBLE))
-		ret[(*j)++] = c;
-	else if (c == ' ' && *st != S_DOUBLE && *st != S_SINGLE)
-		*st = S_SPACE;
-	else if (c == '\'' && *st != S_SINGLE && *st == S_DOUBLE && *st != S_SPACE)
-		ret[(*j)++] = c;
-	else if (c == '\'' && *st != S_DOUBLE)
-		*st = (*st == S_SINGLE) * S_NONE + (*st != S_SINGLE) * S_SINGLE;
-	else if (c == '\"' && *st == S_SINGLE && *st != S_DOUBLE && *st != S_SPACE)
-		ret[(*j)++] = c;
-	else if (c == '\"' && *st != S_SINGLE)
-		*st = (*st == S_DOUBLE) * S_NONE + (*st != S_DOUBLE) * S_DOUBLE;
-	else
-		ret[(*j)++] = c;
+	count = count_redir_count(line);
+	printf("Redir count: %d\n", count);
+	i = -1;
+	count = 0;
+	// while (line[++i])
+	// {
+	// 	j = -1;
+	// 	while (line[i][++j])
+	// 	{
+	// 		state = get_state(line[i], &line[i][j]);
+	// 		if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] == '>')
+	// 		{
+	// 			count++;
+	// 			j++;
+	// 		}
+	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] == '<')
+	// 		{
+	// 			count++;
+	// 			j++;
+	// 		}
+	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] != '<')
+	// 			count++;
+	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] != '>')
+	// 			count++;
+	// 	}
+	// }
+	return (NULL);
 }
 
-char	**get_line_unquoted(const char *line)
+t_command	*parse_line(char *line, t_minishell *shell)
 {
-	int				ij[2];
-	t_parse_state	state;
-	char			*ret;
-	int				len;
-	int				nb_split;
+	char	**pipes_split;
+	char	**space_split;
+	int		i;
+	int		j;
 
-	len = get_line_length(line, &nb_split);
-	ret = (char*)ft_calloc(len + 1, sizeof(char));
-	if (!ret)
-		return (NULL);
-	ij[0] = -1;
-	state = S_NONE;
-	ij[1]= 0;
-	while (line[++ij[0]])
-	{
-		handle_case2(line[ij[0]], ret, &state, &ij[1]);
-	}
-	printf("len: %d\nnb_args: %d\n", len, nb_split);
-	return (split_oeoe(ret, len, nb_split));
-}
-
-t_command	*parse_line(const char *line, t_minishell *shell)
-{
-	t_command	*commands;
-	char		**command_split;
-	int			command_count;
-	int			i;
-
-	command_split = get_line_unquoted(line);
-	if (!command_split)
+	pipes_split = split_line_pipes(line);
+	if (!pipes_split)
 		return (NULL);
 	i = -1;
-	while (command_split[++i])
-		printf("args: %s\n", command_split[i]);
-	free_strs(command_split);
-	return (commands);
+	while (pipes_split[++i])
+	{
+		printf("split pipes: %s\n", pipes_split[i]);
+		j = -1;
+		space_split = remove_spaces(pipes_split[i]);
+		if (!space_split)
+			return (free_strs(pipes_split), NULL);
+		split_redirections(space_split);
+		while (space_split[++j])
+		{
+			printf("\tSplit space: %s\n", space_split[j]);
+		}
+		free_strs(space_split);
+	}
+	free_strs(pipes_split);
+	return (NULL);
 }

@@ -18,7 +18,7 @@ INCLUDE = -I./include/
 all: 	${NAME}
 
 norm:
-	@norminette $(SRCS) > /dev/null && echo "$(GREEN)Norminette: OK$(RESET)" || ( echo "$(RED)Norminette: KO" && norminette $(SRCS) | cat)
+	@norminette $(SRCS) > /dev/null && printf "$(GREEN)Norminette: OK$(RESET)\n" || ( printf "$(RED)Norminette: KO\n" && norminette $(SRCS) | cat)
 
 $(OBJDIR):
 	@mkdir $(OBJDIR)
@@ -27,15 +27,13 @@ $(OBJDIR)/%.o: ./src/%.c | $(OBJDIR)
 	@${CC} ${CFLAGS} ${INCLUDE} -c $< -o $@
 
 ${NAME}: ${OBJS}
-	@cat .title | python .lolcat
-	@echo "$(YELLOW)Executing norminette on src$(RESET)"
+	@printf "$(YELLOW)Executing norminette on src$(RESET)\n"
 	@make -s norm
-	@echo "$(GREEN)Building libft..."
+	@printf "$(YELLOW)Building libft...\n$(RESET)"
 	@ar -rsc ${NAME} ${OBJS}
-	@echo "Finished!"
+	@printf "$(GREEN)Finished!\n$(RESET)"
 
 clean:	
-	@echo "Cleaning up..."
 	@rm -f ${OBJS}
 
 fclean:	clean

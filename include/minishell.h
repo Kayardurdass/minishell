@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/20 05:54:27 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/16 21:28:40 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,14 +46,14 @@ typedef enum e_parse_state
 	S_DOUBLE,
 	S_SPACE,
 	S_NONE
-}	t_parse_state;
+}	t_state;
 
 // utils.c
 void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 
 // parsing.c
-t_command	*parse_line(const char *line, t_minishell *shell);
+t_command	*parse_line(char *line, t_minishell *shell);
 
 // parsing_handling.c
 char	*handle_string(char *string);

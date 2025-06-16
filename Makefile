@@ -9,17 +9,17 @@ LIBFT = ./libft/libft.a
 INCLUDE = -I./include -I./libft/include
 LINKER = -lreadline -L./libft/ -lft
 
-YELLOW = \033[33m
-GREEN = \033[32m
-CYAN = \033[36m
-RESET = \033[0m
+YELLOW = \x1b[33m
+GREEN = \x1b[32m
+CYAN = \x1b[36m
+RESET = \x1b[0m
 
 all: $(NAME)
 
 $(NAME): $(OBJS) $(LIBFT)
-	@echo "$(YELLOW)Building $(NAME)...$(RESET)"
+	@printf "$(YELLOW)Building $(NAME)...$(RESET)\n"
 	@$(CC) $(CFLAGS) $(OBJS) $(LINKER) -o $(NAME)
-	@echo "$(GREEN)Build successful!$(RESET)"
+	@printf "$(GREEN)Finished!$(RESET)\n"
 
 $(LIBFT):
 	@make -sC ./libft/
@@ -31,7 +31,7 @@ $(OBJDIR)/%.o: ./src/%.c | $(OBJDIR)
 	@$(CC) $(CFLAGS) $(INCLUDE) -c $< -o $@
 
 clean:
-	@echo "$(GREEN)Cleaning up...$(RESET)"
+	@printf "$(GREEN)Cleaning up...$(RESET)\n"
 	@rm -f $(OBJS)
 	@rm -f $(DEPS)
 	@make clean -sC ./libft/
