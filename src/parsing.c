@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/16 22:44:26 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 01:20:39 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -181,44 +181,8 @@ char	**remove_spaces(char *line)
 	}
 	return (split);
 }
-//
-// int	strslen(char **strs)
-// {
-// 	int	i;
-// 	int	j;
-// 	int	count;
-//
-// 	i = -1;
-// 	while (strs[++i])
-// 	{
-// 		j = -1;
-// 		while (strs[i][++j])
-// 			count++;
-// 	}
-// 	return (count);
-// }
-//
-// char	*combine_split(char **split)
-// {
-// 	char	*ret;
-// 	int		count;
-// 	int		i;
-// 	int		j;
-// 	int		k;
-//
-// 	count = strslen(split);
-// 	ret = ft_calloc(count + 1, sizeof(char));
-// 	i = -1;
-// 	while (split[++i])
-// 	{
-// 		j = -1;
-// 		k = -1;
-// 		while (split[i][++j])
-// 	}
-// 	return (ret);
-// }
 
-int	count_redir_count(char **line)
+int	count_redir_count(char *line)
 {
 	int		i;
 	int		j;
@@ -229,64 +193,166 @@ int	count_redir_count(char **line)
 	count = 0;
 	while (line[++i])
 	{
-		j = -1;
-		while (line[i][++j])
+		state = get_state(line, &line[i]);
+		if ((state == S_NONE || state == S_SPACE) && line[i] == '>' && line[i] == '>')
 		{
-			state = get_state(line[i], &line[i][j]);
-			if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] == '>')
-			{
-				count++;
-				j++;
-			}
-			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] == '<')
-			{
-				count++;
-				j++;
-			}
-			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] != '<')
-				count++;
-			else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] != '>')
-				count++;
+			count++;
+			i++;
 		}
+		else if ((state == S_NONE || state == S_SPACE) && line[i] == '<' && line[i] == '<')
+		{
+			count++;
+			i++;
+		}
+		else if ((state == S_NONE || state == S_SPACE) && line[i] == '<' && line[i] != '<')
+			count++;
+		else if ((state == S_NONE || state == S_SPACE) && line[i] == '>' && line[i] != '>')
+			count++;
 	}
 	return (count);
 }
 
-char	**split_redirections(char **line)
+int	count_tokens(char *str)
+{
+	t_state	state;
+	int		count;
+	int		i;
+	int		in_token;
+
+	i = 0;
+	count = 0;
+	in_token = 0;
+	while (str[i])
+	{
+		state = get_state(str, &str[i]);
+		if (state == S_NONE && isspace(str[i]))
+		{
+			if (in_token)
+				count++, in_token = 0;
+			i++;
+			continue;
+		}
+		if (state == S_NONE && (str[i] == '>' || str[i] == '<'))
+		{
+			if (in_token)
+				count++, in_token = 0;
+			if (str[i + 1] == str[i])
+				count++, i += 2;
+			else
+				count++, i++;
+			continue;
+		}
+		in_token = 1;
+		i++;
+	}
+	if (in_token)
+		count++;
+	return (count);
+}
+
+int	fill_tokens(char *str, char **tokens)
+{
+	t_state	state;
+	int		i;
+	int		start;
+	int		token_idx;
+
+	i = 0;
+	start = 0;
+	token_idx = 0;
+	while (str[i])
+	{
+		state = get_state(str, &str[i]);
+
+		if (state == S_NONE && isspace(str[i]))
+		{
+			if (start < i)
+				tokens[token_idx++] = ft_strndup(str + start, i++ - start);
+			if (!tokens[token_idx - 1])
+				return (0);
+			while (ft_isspace(str[i]))
+				i++;
+			start = i;
+			continue;
+		}
+		if (state == S_NONE && (str[i] == '>' || str[i] == '<'))
+		{
+			if (start < i)
+			{
+				tokens[token_idx++] = ft_strndup(str + start, i - start);
+				if (!tokens[token_idx - 1])
+					return (0);
+			}
+			if (str[i + 1] == str[i])
+			{
+				tokens[token_idx++] = ft_strndup(str + i, 2);
+				if (!tokens[token_idx - 1])
+					return (0);
+				i += 2;
+			}
+			else
+			{
+				tokens[token_idx++] = ft_strndup(str + i++, 1);
+				if (!tokens[token_idx - 1])
+					return (0);
+			}
+			start = i;
+			continue;
+		}
+		i++;
+	}
+	if (start < i)
+		tokens[token_idx++] = ft_strndup(str + start, i - start);
+	if (!tokens[token_idx - 1])
+		return (0);
+	tokens[token_idx] = NULL;
+	return (1);
+}
+
+char	**split_redirections_line(char *str)
+{
+	int token_count;
+	char **tokens;
+
+	token_count = count_tokens(str);
+	tokens = malloc(sizeof(char *) * (token_count + 1));
+	if (!tokens)
+		return (NULL);
+	if (!fill_tokens(str, tokens))
+		return (free_strs(tokens), NULL);
+	return (tokens);
+}
+
+char	**split_redirections(char **input)
 {
 	int		i;
 	int		j;
+	char	**final;
 	int		k;
-	int		count;
 	char	**split;
 
-	count = count_redir_count(line);
-	printf("Redir count: %d\n", count);
 	i = -1;
-	count = 0;
-	// while (line[++i])
-	// {
-	// 	j = -1;
-	// 	while (line[i][++j])
-	// 	{
-	// 		state = get_state(line[i], &line[i][j]);
-	// 		if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] == '>')
-	// 		{
-	// 			count++;
-	// 			j++;
-	// 		}
-	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] == '<')
-	// 		{
-	// 			count++;
-	// 			j++;
-	// 		}
-	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '<' && line[i][j + 1] != '<')
-	// 			count++;
-	// 		else if ((state == S_NONE || state == S_SPACE) && line[i][j] == '>' && line[i][j + 1] != '>')
-	// 			count++;
-	// 	}
-	// }
-	return (NULL);
+	j = 0;
+	j = 0;
+	final = NULL;
+	while (input[++i])
+		j += count_tokens(input[i]);
+	final = ft_calloc(j + 1, sizeof(char *));
+	if (!final)
+		return (NULL);
+	k = 0;
+	i = -1;
+	while (input[++i])
+	{
+		split = split_redirections_line(input[i]);
+		if (!split)
+			return (NULL);
+		j = -1;
+		while (split[++j])
+			final[k++] = split[j];
+		free(split);
+	}
+	return final;
 }
 
 t_command	*parse_line(char *line, t_minishell *shell)
@@ -307,7 +373,9 @@ t_command	*parse_line(char *line, t_minishell *shell)
 		space_split = remove_spaces(pipes_split[i]);
 		if (!space_split)
 			return (free_strs(pipes_split), NULL);
-		split_redirections(space_split);
+		space_split = split_redirections(space_split);
+		if (!space_split)
+			return (NULL);
 		while (space_split[++j])
 		{
 			printf("\tSplit space: %s\n", space_split[j]);
