@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/17 02:09:15 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 20:50:00 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,7 @@ typedef enum e_parse_state
 	S_SPACE,
 	S_NONE
 }	t_state;
+
 
 // utils.c
 void	free_strs(char **strs);

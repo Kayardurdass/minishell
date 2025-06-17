@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/17 03:50:50 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 20:50:10 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -611,3 +611,4 @@ int	parse_line(char *line, t_minishell *shell)
 	free_strs(pipes_split);
 	return (1);
 }
+
