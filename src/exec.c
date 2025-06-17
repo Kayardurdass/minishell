@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/13 01:17:20 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 02:10:34 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell shell)
 			dup2(commands[i].fd_in[0], STDIN_FILENO);
 			dup2(commands[i].fd_out[1], STDOUT_FILENO);
 			clean_shell_for_fork(&shell, commands + i);
-			execve(commands[i].path, commands->args, shell.env);
+			// execve(commands[i].path, commands->args, shell.env);
 			ft_fprintf(2, "AHCACA\n");
 		}
 	}

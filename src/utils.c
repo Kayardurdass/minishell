@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:39:23 by uanglade          #+#    #+#             */
-/*   Updated: 2025/05/20 04:19:10 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 02:10:46 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ void	close_all(t_minishell *minishell)
 void	clean_command(t_command *command)
 {
 	free(command->path);
-	free_strs(command->args);
+	// free_strs(command->args);
 }
 
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command)

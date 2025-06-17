@@ -6,27 +6,35 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/17 01:20:39 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 03:50:50 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-char	**get_path(char **env)
+char	*get_path_var(char **env, char *var)
 {
-	char	**ret;
+	char	*ret;
+	char	*tmp;
 	int		i;
+	int		len;
 
+	if (!env)
+		return (NULL);
+	tmp = ft_strjoin(var, "=");
+	if (!tmp)
+		return (NULL);
+	len = ft_strlen(tmp);
 	i = -1;
 	while (env[++i])
 	{
-		if (ft_strnstr(env[i], "PATH=", ft_strlen("PATH=")))
+		if (ft_strnstr(env[i], tmp, len))
 			break ;
 	}
+	free(tmp);
 	if (!env[i])
 		return (NULL);
-	ret = ft_split(env[i] + ft_strlen("PATH="), ':');
-	return (ret);
+	return (&env[i][len]);
 }
 
 char	*get_cmd_path(char *cmd, char **env)
@@ -34,6 +42,7 @@ char	*get_cmd_path(char *cmd, char **env)
 	char	*path;
 	char	*temp;
 	char	**cmd_paths;
+	char	*tmp;
 	int		i;
 
 	if (ft_strchr(cmd, '/'))
@@ -44,7 +53,13 @@ char	*get_cmd_path(char *cmd, char **env)
 			return (NULL);
 	}
 	i = -1;
-	cmd_paths = get_path(env);
+	tmp = get_path_var(env, "PATH");
+	if (!tmp)
+		return (NULL);
+	cmd_paths = ft_split(tmp, ':');
+	free(tmp);
+	if (!cmd_paths)
+		return (NULL);
 	while (cmd_paths && cmd_paths[++i])
 	{
 		temp = ft_strjoin(cmd_paths[i], "/");
@@ -355,16 +370,221 @@ char	**split_redirections(char **input)
 	return final;
 }
 
-t_command	*parse_line(char *line, t_minishell *shell)
+int	is_redir(char *line)
+{
+	if (!ft_strncmp(line, "<<", 2))
+		return (1);
+	if (!ft_strncmp(line, ">>", 2))
+		return (1);
+	if (!ft_strncmp(line, ">", 1))
+		return (1);
+	if (!ft_strncmp(line, "<", 1))
+		return (1);
+	return (0);
+}
+
+int	word_length(char *str)
+{
+	int	len;
+	int	i;
+
+	i = -1;
+	len = 0;
+	while (str[++i])
+	{
+		if (!ft_isalnum(str[i]) && str[i] != '_')
+			break ;
+		len++;
+	}
+	return (len);
+}
+
+char	*get_word(char *str)
+{
+	int		word_len;
+	char	*word;
+
+	word_len = word_length(str);
+	word = ft_strndup(str, word_len);
+	return (word);
+}
+
+int	count_double_length(char *line, int *i, char **env)
+{
+	int		len;
+	char	*var_name;
+	char	*var;
+	
+	len = 0;
+	while (line[++(*i)] != '\"' && line[*i])
+	{
+		if (line[*i] == '$')
+		{
+			var_name = get_word(&line[*i + 1]);
+			if (!var_name)
+				return (-1);
+			var = get_path_var(env, var_name);
+			*i += ft_strlen(var_name);
+			free(var_name);
+			if (var)
+				len += ft_strlen(var);
+		}
+		else
+			len++;
+	}
+	return (len);
+}
+
+int	get_unquoted_length(char *line, char **env)
+{
+	int		i;
+	int		len;
+	t_state	state;
+	char	*var_name;
+	char	*var;
+
+	i = -1;
+	len = 0;
+	while (line[++i])
+	{
+		state = get_state(line, &line[i]);
+		if (state == S_NONE)
+		{
+			if (line[i] == '$')
+			{
+				var_name = get_word(&line[i + 1]);
+				if (!var_name)
+					return (-1);
+				var = get_path_var(env, var_name);
+				i += ft_strlen(var_name);
+				free(var_name);
+				if (var)
+					len += ft_strlen(var);
+			}
+			else
+				len++;
+		}
+		if (state == S_DOUBLE)
+		{
+			len += count_double_length(line, &i, env);
+		}
+		if (state == S_SINGLE)
+		{
+			while (line[++i] != '\'' && line[i])
+				len++;
+		}
+	}
+	return (len);
+}
+
+int	get_double_quotes(char *line, int *ij, char **env, char *arg)
+{
+	char	*var_name;
+	char	*var;
+	int		i;
+	
+	while (line[++ij[0]] != '\"' && line[ij[0]])
+	{
+		if (line[ij[0]] == '$')
+		{
+			var_name = get_word(&line[ij[0] + 1]);
+			if (!var_name)
+				return (1);
+			var = get_path_var(env, var_name);
+			ij[0] += ft_strlen(var_name);
+			free(var_name);
+			if (var)
+			{
+				i = -1;
+				while (var[++i])
+					arg[ij[1]++] = var[i];
+			}
+		}
+		else
+			arg[ij[1]++] = line[ij[0]];
+	}
+	return (0);
+}
+
+int	parse_quotes(char *line, t_arg *arg, t_minishell *minishell)
+{
+	int		ij[2];
+	int		len;
+	t_state	state;
+	char	*var_name;
+	char	*var;
+
+	if (is_redir(line))
+	{
+		arg->is_redir = 1;
+		arg->str = ft_strdup(line);
+		if (!arg->str)
+			return (0);
+		return (1);
+	}
+	len = get_unquoted_length(line, minishell->env);
+	if (len == -1)
+		return (0);
+	printf("\tLength: %d\n", len);
+	arg->str = ft_calloc(len + 1, sizeof(char));
+	ij[0] = -1;
+	ij[1] = 0;
+	while (line[++ij[0]])
+	{
+		state = get_state(line, &line[ij[0]]);
+		if (state == S_NONE)
+		{
+			if (line[ij[0]] == '$')
+			{
+				var_name = get_word(&line[ij[0] + 1]);
+				if (!var_name)
+					return (-1);
+				var = get_path_var(minishell->env, var_name);
+				ij[0] += ft_strlen(var_name);
+				free(var_name);
+				if (var)
+					ft_strlcpy(&arg->str[ij[1]], var, ft_strlen(var) + 1);
+			}
+			else
+				arg->str[ij[1]++] = line[ij[0]];
+		}
+		if (state == S_DOUBLE)
+		{
+			get_double_quotes(line, ij, minishell->env, arg->str);
+		}
+		if (state == S_SINGLE)
+		{
+			while (line[++ij[0]] != '\'' && line[ij[0]])
+				arg->str[ij[1]++] = line[ij[0]];
+		}
+	}
+	return (1);
+}
+
+int	strslen(char **strs)
+{
+	int	i;
+
+	i = 0;
+	while (strs[i])
+		i++;
+	return (i);
+}
+
+int	parse_line(char *line, t_minishell *shell)
 {
 	char	**pipes_split;
 	char	**space_split;
+	char	**redir_split;
 	int		i;
 	int		j;
 
 	pipes_split = split_line_pipes(line);
 	if (!pipes_split)
-		return (NULL);
+		return (0);
+	shell->commands = ft_calloc(strslen(pipes_split), sizeof(t_command));
+	if (!shell->commands)
+		return (free_strs(pipes_split), 0);
 	i = -1;
 	while (pipes_split[++i])
 	{
@@ -372,16 +592,22 @@ t_command	*parse_line(char *line, t_minishell *shell)
 		j = -1;
 		space_split = remove_spaces(pipes_split[i]);
 		if (!space_split)
-			return (free_strs(pipes_split), NULL);
-		space_split = split_redirections(space_split);
-		if (!space_split)
-			return (NULL);
-		while (space_split[++j])
-		{
-			printf("\tSplit space: %s\n", space_split[j]);
-		}
+			return (free_strs(pipes_split), 0);
+		redir_split = split_redirections(space_split);
 		free_strs(space_split);
+		if (!redir_split)
+			return (0);
+		shell->commands[i].args = ft_calloc(strslen(redir_split), sizeof(t_arg));
+		if (!shell->commands[i].args)
+			return (0);
+		while (redir_split[++j])
+		{
+			if (!parse_quotes(redir_split[j], &shell->commands[i].args[j], shell))
+				return (0);
+			printf("\targument: %s\n", shell->commands[i].args[j].str);
+		}
+		free_strs(redir_split);
 	}
 	free_strs(pipes_split);
-	return (NULL);
+	return (1);
 }

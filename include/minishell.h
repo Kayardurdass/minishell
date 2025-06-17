@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/16 21:28:40 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/17 02:09:15 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,10 +20,16 @@
 # include <readline/readline.h>
 # include <readline/history.h>
 
+typedef struct	s_arg
+{
+	int		is_redir;
+	char	*str;
+}	t_arg;
+
 typedef struct s_command
 {
 	char	*path;
-	char	**args;
+	t_arg	*args;
 	int		i_cmd;
 	int		fd_in[2];
 	int		fd_out[2];
@@ -53,7 +59,7 @@ void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 
 // parsing.c
-t_command	*parse_line(char *line, t_minishell *shell);
+int		parse_line(char *line, t_minishell *shell);
 
 // parsing_handling.c
 char	*handle_string(char *string);
