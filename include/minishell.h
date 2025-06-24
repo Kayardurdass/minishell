@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/21 19:54:37 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/24 21:15:51 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,15 +53,13 @@ typedef struct s_env
 typedef struct s_minishell
 {
 	t_command	*commands;
-	t_arg	*args;
-	t_btargs *btargs;
 	char		**env;
 	char		*pwd;
 	int			*fds;
 	int			fd_count;
 	int			*pids;
 	int			command_count;
-	t_env	 *bt_env;
+	t_list		*bt_env;
 }	t_minishell;
 
 
@@ -84,6 +82,8 @@ int		parse_line(char *line, t_minishell *shell);
 
 // parsing_handling.c
 char	*handle_string(char *string);
+void    handle_built_in(t_minishell *minishell);
+void	handle_export(t_minishell *minishell, t_command *command);
 
 // exec.c
 void	exec_commands(t_command *commands, int nb_command, t_minishell shell);

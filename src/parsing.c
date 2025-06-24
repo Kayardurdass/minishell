@@ -6,36 +6,11 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/21 17:22:58 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/24 21:15:03 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-char	*get_path_var(char **env, char *var)
-{
-	char	*ret;
-	char	*tmp;
-	int		i;
-	int		len;
-
-	if (!env)
-		return (NULL);
-	tmp = ft_strjoin(var, "=");
-	if (!tmp)
-		return (NULL);
-	len = ft_strlen(tmp);
-	i = -1;
-	while (env[++i])
-	{
-		if (ft_strnstr(env[i], tmp, len))
-			break ;
-	}
-	free(tmp);
-	if (!env[i])
-		return (NULL);
-	return (&env[i][len]);
-}
 
 char	*get_cmd_path(char *cmd, char **env)
 {
@@ -53,7 +28,7 @@ char	*get_cmd_path(char *cmd, char **env)
 			return (NULL);
 	}
 	i = -1;
-	tmp = get_path_var(env, "PATH");
+	tmp = getenv("PATH");
 	if (!tmp)
 		return (NULL);
 	cmd_paths = ft_split(tmp, ':');
@@ -423,7 +398,7 @@ int	count_double_length(char *line, int *i, char **env)
 			var_name = get_word(&line[*i + 1]);
 			if (!var_name)
 				return (-1);
-			var = get_path_var(env, var_name);
+			var = getenv(var_name);
 			*i += ft_strlen(var_name);
 			free(var_name);
 			if (var)
@@ -455,7 +430,7 @@ int	get_unquoted_length(char *line, char **env)
 				var_name = get_word(&line[i + 1]);
 				if (!var_name)
 					return (-1);
-				var = get_path_var(env, var_name);
+				var = getenv(var_name);
 				i += ft_strlen(var_name);
 				free(var_name);
 				if (var)
@@ -490,7 +465,7 @@ int	get_double_quotes(char *line, int *ij, char **env, char *arg)
 			var_name = get_word(&line[ij[0] + 1]);
 			if (!var_name)
 				return (1);
-			var = get_path_var(env, var_name);
+			var = getenv(var_name);
 			ij[0] += ft_strlen(var_name);
 			free(var_name);
 			if (var)
@@ -539,7 +514,7 @@ int	parse_quotes(char *line, t_arg *arg, t_minishell *minishell)
 				var_name = get_word(&line[ij[0] + 1]);
 				if (!var_name)
 					return (-1);
-				var = get_path_var(minishell->env, var_name);
+				var = getenv(var_name);
 				ij[0] += ft_strlen(var_name);
 				free(var_name);
 				if (var)

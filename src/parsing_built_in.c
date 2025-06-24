@@ -6,77 +6,45 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/06/22 00:59:24 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/24 21:18:04 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	free_t_stack(t_env **list)
-{
-	t_env	*tempo;
-
-	if (!*list)
-	{
-		return ;
-	}
-	while (*list != NULL)
-	{
-		tempo = (*list)->next;
-		free(*list);
-		*list = tempo;
-	}
-}
-
-size_t	ft_strlen(const char *s)
+void	create_env(t_minishell *minishell)
 {
 	int	i;
 
 	i = 0;
-	while (s[i])
+	minishell->bt_env = ft_lstnew(minishell->env[0]);
+	while (minishell->env[++i])
 	{
-		i++;
+		ft_lstadd_back(&minishell->bt_env, ft_lstnew(minishell->env[i]));
 	}
-	return (i);
 }
-t_env	*ft_create_elem(void *data)
+
+char	**update_env(t_minishell *minishell)
 {
-	t_env	*node;
+	t_list	*current;
+	char	**env;
+	int		len;
+	int		i;
 	
-	node = malloc(sizeof(t_env));
-	if (!node)
+	current = minishell->bt_env;
+	len = ft_lstsize(current);
+	env = ft_calloc(len + 1, sizeof(char*));
+	if (!env)
 		return (NULL);
-	node->var = data;
-	node->next = NULL;
-	return (node);
-}
-
-void	ft_list_push_last(t_env **list, char *data)
-{
-	t_env	*node;
-	t_env	*ptr_list;
-
-	ptr_list = *list;
-	node = ft_create_elem(data);
-	if (!node)
+	i = -1;
+	while (++i < len)
 	{
-		free_t_stack(list);
-		return ;
+		env[i] = ft_strdup((char*)current->content);
+		if (!env[i])
+			return (free_strs(env), NULL);
+		current = current->next;
 	}
-	if (!ptr_list)
-	{
-		*list = node;
-		return ;
-	}
-	while (ptr_list)
-	{
-		if (ptr_list->next == NULL)
-		{
-			ptr_list->next = node;
-			return ;
-		}
-		ptr_list = ptr_list->next;
-	}
+	return (env);
 }
 
 // int	is_build_in(char *cmd, char *option)
@@ -128,94 +96,50 @@ void	ft_list_push_last(t_env **list, char *data)
 
 void	handle_pwd(void)
 {
-	char	buffer[8000000];
-	
-	buffer[0] = '\0';
+	char	*pwd;
 
-	// cases like pwd lol pwd: too many arguments
-
-	if(getcwd(buffer, sizeof(buffer)) == NULL)
-	{
-		printf("Invalid");
-	}
+	pwd = getenv("PWD");
+	if(pwd == NULL)
+		printf("Could not get pwd");
 	else
-	{
-		printf("%s", buffer);
-	}
-}
-
-size_t	ft_strlcat(char *dest, const char *src, size_t size)
-{
-	size_t	i;
-	size_t	j;
-	size_t	dest_len;
-	size_t	src_len;
-
-	i = 0;
-	j = 0;
-	dest_len = 0;
-	src_len = ft_strlen((char *)src);
-	while (dest[i] != '\0' && i < size)
-	{
-		i++;
-	}
-	dest_len = i;
-
-
-	if (dest_len < size)
-	{
-		while (src[j] != '\0' && (dest_len + j) < size - 1)
-		{
-			dest[dest_len + j] = src[j];
-			j++;
-		}
-		dest[dest_len + j] = '\0';
-	}
-	return (dest_len + src_len);
+		printf("%s", pwd);
 }
 
 void	handle_env(t_minishell *minishell)
 {
 	int	i;
-	int	y;
 
 	i = 0;
-	y = 0;
-	while (minishell->env[i]) {
-		y = 0;
+	while (minishell->env[i])
+	{
 		printf("%s", minishell->env[i]);
-		while (minishell->env[i][y]) 
-		{
-			printf("%c", minishell->env[i][y]);
-			y++;
-		}
 		printf("\n");
 		i++;
 	}
-		
 }
 
-// void	handle_export(t_minishell *minishell)
-// {
-// 	//set 
-// 	if (get_path_var(minishell->env, )) {
-//
-// 	}
-// 	ft_list_push_last(minishell->bt_env, minishell->args)
-// 	{
-//
-// 	}
-// }
+void	handle_export(t_minishell *minishell, t_command *command)
+{
+	ft_lstadd_back(&minishell->bt_env, ft_lstnew(command->args[1].str));
+}
+
+static void	print(void *str)
+{
+	printf("env: %s\n", (char*)str);
+}
 
 void    handle_built_in(t_minishell *minishell)
 {
-	printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
 	// handle_cd(minishell->args);	
-	printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+	create_env(minishell);
+	minishell->env = update_env(minishell);
+	ft_lstiter(minishell->bt_env, print);
+	printf("\n\n\n\n");
 	handle_pwd();
-	printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
-	handle_env(minishell);
-	printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
+	printf("\n\n\n\n");
+	handle_env(minishell);	
+	printf("\n\n\n\n");
+	
 	//handle_export(minishell);
 }
 
