@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/24 21:15:51 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/26 01:38:44 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,29 +26,16 @@ typedef struct	s_arg
 	char	*str;
 }	t_arg;
 
-typedef struct s_btargs
-{
-	char	*cmd;
-	char	**option;
-	char	**args;
-} t_btargs;
 
 typedef struct s_command
 {
 	char	*path;
 	t_arg	*args;
 	int		i_cmd;
+	int		i_cmd_count;
 	int		fd_in[2];
 	int		fd_out[2];
 }	t_command;
-
-
-typedef struct s_env
-{
-	void *var;
-	void *value;
-	struct s_env *next;
-} t_env;
 
 typedef struct s_minishell
 {
