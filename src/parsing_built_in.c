@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/06/26 02:50:08 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/26 21:52:02 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,26 +51,33 @@ int		is_echo_n(t_command *command, t_arg *args)
 {
 	int		i;
 	int		y;
-	if (!args[2].str) 
+	if (!args[1].str) 
 	{
 		return -1;
 	}
-	i = 2;
+	i = 1;
 	y = 0;
+	command->i_cmd_count = 1;
 	while (args[i].str) 
 	{
-		if (args[i].str[0] != '-' && args[i].str[1] != 'n' || args[i].str[1] != 'e' || args[i].str[1] != 'E') 
-			return (-1);
-		y = 1;
+		y = 0;
+		if (args[i].str[0] == '-')
+		{
+			command->i_cmd_count = i;
+		}
+		else {
+			return (1);
+		}
+		y++;
 		while (args[i].str[y] == 'n' || args[i].str[y] == 'e' || args[i].str[y] == 'E') 
 		{
-			if (args[i].str[y] != 'n' || args[i].str[y] != 'e' || args[i].str[y] != 'E') 
-				return (-1);
+			if (args[i].str[y] != 'n' && args[i].str[y] != 'e' && args[i].str[y] != 'E')
+				return (1);
 			y++;	
 		}
-		command->i_cmd_count = i + 1;
 		i++;
 	}
+	printf("hereend??\n\n");
 	return (1);
 }
 
@@ -86,9 +93,10 @@ int		is_echo_n(t_command *command, t_arg *args)
 // 	}
 // }
 
-void	handle_echo(t_command *command, t_arg args)
+void	handle_echo(t_command *command, t_arg *args)
 {
-
+	printf("here\n\n");
+	printf("Bt_echo ->:%s\n", command->args[1].str + command->i_cmd_count);
 }
 
  int	is_build_in(t_minishell *minishell)
@@ -99,7 +107,10 @@ void	handle_echo(t_command *command, t_arg args)
  	args =	minishell->commands->args;
 	command = minishell->commands;
  	if (strncmp(args[0].str, "echo", 5) == 0)
+	{
+		printf("here\n\n");
  		return (command->i_cmd = is_echo_n(command, minishell->commands->args));
+	}
  	if (strncmp(args[0].str, "cd", 3) == 0)
  		return (command->i_cmd = 2);
  	// if (strncmp(args[0].str, "pwd", 4) == 0)
@@ -198,10 +209,17 @@ void    handle_built_in(t_minishell *minishell)
 {
 	if (is_build_in(minishell) == 0) 
 	{
+		printf("NOT BUILT_IN\n");
 		return;
 	}
 	// create_env(minishell);
 	//
+	printf("%d\n", minishell->commands->i_cmd);
+	if	(minishell->commands->i_cmd == 1)
+	{
+		printf("echo\n");
+		handle_echo(minishell->commands, minishell->commands->args);
+	}
 	if (minishell->commands->i_cmd == 2) {
 		handle_cd(minishell);	
 	}
