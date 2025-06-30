@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/26 01:38:44 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/30 21:09:49 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,6 +19,7 @@
 # include <stdio.h>
 # include <readline/readline.h>
 # include <readline/history.h>
+# include <sys/wait.h>
 
 typedef struct	s_arg
 {
@@ -31,6 +32,7 @@ typedef struct s_command
 {
 	char	*path;
 	t_arg	*args;
+	int		nb_command;
 	int		i_cmd;
 	int		i_cmd_count;
 	int		fd_in[2];
@@ -49,8 +51,6 @@ typedef struct s_minishell
 	t_list		*bt_env;
 }	t_minishell;
 
-
-
 typedef enum e_parse_state
 {
 	S_SINGLE,
@@ -58,7 +58,6 @@ typedef enum e_parse_state
 	S_SPACE,
 	S_NONE
 }	t_state;
-
 
 // utils.c
 void	free_strs(char **strs);
@@ -73,6 +72,6 @@ void    handle_built_in(t_minishell *minishell);
 void	handle_export(t_minishell *minishell, t_command *command);
 
 // exec.c
-void	exec_commands(t_command *commands, int nb_command, t_minishell shell);
+void	exec_commands(t_command *commands, int nb_command, t_minishell *shell);
 
 #endif

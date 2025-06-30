@@ -6,46 +6,11 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/25 22:03:45 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/30 21:08:24 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-
-char	*get_cmd_path(char *cmd, char **env)
-{
-	char	*path;
-	char	*temp;
-	char	**cmd_paths;
-	char	*tmp;
-	int		i;
-
-	if (ft_strchr(cmd, '/'))
-	{
-		if (!access(cmd, X_OK))
-			return (ft_strdup(cmd));
-		else
-			return (NULL);
-	}
-	i = -1;
-	tmp = getenv("PATH");
-	if (!tmp)
-		return (NULL);
-	cmd_paths = ft_split(tmp, ':');
-	free(tmp);
-	if (!cmd_paths)
-		return (NULL);
-	while (cmd_paths && cmd_paths[++i])
-	{
-		temp = ft_strjoin(cmd_paths[i], "/");
-		path = ft_strjoin(temp, cmd);
-		free(temp);
-		if (path && !access(path, X_OK))
-			return (free_strs(cmd_paths), path);
-		free(path);
-	}
-	return (free_strs(cmd_paths), NULL);
-}
 
 t_state	get_state(char *line, char *address)
 {
@@ -546,6 +511,21 @@ int	strslen(char **strs)
 	return (i);
 }
 
+int	validate_command(t_command *command)
+{
+	int	i;
+
+	i = -1;
+	while (command->args[++i].str)
+	{
+		if (command->args[i].is_redir && (!command->args[i + 1].str || command->args[i + 1].is_redir))
+		{
+			return (0);
+		}
+	}
+	return (1);
+}
+
 int	parse_line(char *line, t_minishell *shell)
 {
 	char	**pipes_split;
@@ -572,7 +552,7 @@ int	parse_line(char *line, t_minishell *shell)
 		free_strs(space_split);
 		if (!redir_split)
 			return (0);
-		shell->commands[i].args = ft_calloc(strslen(redir_split), sizeof(t_arg));
+		shell->commands[i].args = ft_calloc(strslen(redir_split) + 1, sizeof(t_arg));
 		if (!shell->commands[i].args)
 			return (0);
 		while (redir_split[++j])
@@ -581,9 +561,14 @@ int	parse_line(char *line, t_minishell *shell)
 				return (0);
 			printf("\targument: %s\n", shell->commands[i].args[j].str);
 		}
+		shell->commands[i].nb_command = j;
 		free_strs(redir_split);
+		if (!validate_command(&shell->commands[i]))
+		{
+			printf("Invalid command\n");
+			return (0);
+		}
 	}
 	free_strs(pipes_split);
 	return (1);
 }
-

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   parsing_built_in.c                                 :+:      :+:    :+:   */
+/*   built_in.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/06/26 21:52:02 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/06/30 20:41:29 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,14 +51,14 @@ int		is_echo_n(t_command *command, t_arg *args)
 {
 	int		i;
 	int		y;
-	if (!args[1].str) 
+	if (!args[1].str)
 	{
 		return -1;
 	}
 	i = 1;
 	y = 0;
 	command->i_cmd_count = 1;
-	while (args[i].str) 
+	while (args[i].str)
 	{
 		y = 0;
 		if (args[i].str[0] == '-')
@@ -69,11 +69,11 @@ int		is_echo_n(t_command *command, t_arg *args)
 			return (1);
 		}
 		y++;
-		while (args[i].str[y] == 'n' || args[i].str[y] == 'e' || args[i].str[y] == 'E') 
+		while (args[i].str[y] == 'n' || args[i].str[y] == 'e' || args[i].str[y] == 'E')
 		{
 			if (args[i].str[y] != 'n' && args[i].str[y] != 'e' && args[i].str[y] != 'E')
 				return (1);
-			y++;	
+			y++;
 		}
 		i++;
 	}
@@ -104,7 +104,7 @@ void	handle_echo(t_command *command, t_arg *args)
  	t_arg	*args;
 	t_command	*command;
 
- 	args =	minishell->commands->args;
+ 	args = minishell->commands->args;
 	command = minishell->commands;
  	if (strncmp(args[0].str, "echo", 5) == 0)
 	{

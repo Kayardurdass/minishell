@@ -1,13 +1,13 @@
-SRCS = ./src/minishell.c ./src/parsing.c ./src/utils.c ./src/exec.c ./src/parsing_built_in.c
+SRCS = ./src/minishell.c ./src/parsing.c ./src/utils.c ./src/exec.c ./src/built_in.c
 OBJDIR = obj
 OBJS = ${SRCS:./src/%.c=./$(OBJDIR)/%.o}
 DEPS = $(OBJS:.o=.d)
-NAME = minishell
-CC = cc
-CFLAGS = -g3 -MMD -MP
-LIBFT = ./libft/libft.a
-INCLUDE = -I./include -I./libft/include
-LINKER = -lreadline -L./libft/ -lft
+	NAME = minishell
+	CC = cc
+	CFLAGS = -g3 -MMD -MP
+	LIBFT = ./libft/libft.a
+	INCLUDE = -I./include -I./libft/include
+	LINKER = -lreadline -L./libft/ -lft
 
 YELLOW = \x1b[33m
 GREEN = \x1b[32m
