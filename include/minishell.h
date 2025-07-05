@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/30 21:09:49 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/05 14:13:01 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,18 +21,18 @@
 # include <readline/history.h>
 # include <sys/wait.h>
 
-typedef struct	s_arg
+typedef struct s_redir
 {
-	int		is_redir;
-	char	*str;
-}	t_arg;
-
+	int		type;
+	char	*arg;
+}	t_redir;
 
 typedef struct s_command
 {
 	char	*path;
-	t_arg	*args;
-	int		nb_command;
+	char	**args;
+	t_redir	*redirs;
+	int		nb_args;
 	int		i_cmd;
 	int		i_cmd_count;
 	int		fd_in[2];
@@ -63,8 +63,14 @@ typedef enum e_parse_state
 void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 
-// parsing.c
+// parsing
 int		parse_line(char *line, t_minishell *shell);
+t_state	get_state(char *line, char *address);
+char	**split_line_pipes(char *line);
+char	**split_spaces(char *str);
+char	**get_redirs(char **strs);
+int		is_redir(char *line);
+int		ft_strslen(char **strs);
 
 // parsing_handling.c
 char	*handle_string(char *string);

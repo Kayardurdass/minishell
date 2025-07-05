@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/06/30 21:35:24 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/01 11:40:27 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,18 +36,18 @@ void	handle_heredocs(t_command *command, int fd[2])
 {
 	int		i;
 	char	*output;
-
-	i = -1;
-	output = NULL;
-	while (command->args[++i].str)
-	{
-		if (command->args[i].is_redir && !ft_strncmp(command->args[i].str, "<<", 2))
-		{
-			handle_heredoc(command->args[i + 1].str, &output);
-			i++;
-		}
-	}
-	write(fd[1], output, ft_strlen(output));
+	//
+	// i = -1;
+	// output = NULL;
+	// while (command->args[++i].str)
+	// {
+	// 	if (command->args[i].is_redir && !ft_strncmp(command->args[i].str, "<<", 2))
+	// 	{
+	// 		handle_heredoc(command->args[i + 1].str, &output);
+	// 		i++;
+	// 	}
+	// }
+	// write(fd[1], output, ft_strlen(output));
 }
 
 char	*get_cmd_path(char *cmd, char **env)
@@ -90,36 +90,36 @@ char	**get_args(t_command *command, t_minishell *shell)
 	int		i;
 	int		count;
 	int		j;
-
-	i = -1;
-	count = 0;
-	while (command->args[++i].str)
-	{
-		if (command->args[i].is_redir)
-		{
-			i++;
-			continue ;
-		}
-		count++;
-	}
-	args = ft_calloc(count + 1, sizeof(char*));
-	if (!args)
-		return (NULL);
-	i = -1;
-	j = -1;
-	while (command->args[++i].str)
-	{
-		if (command->args[i].is_redir)
-		{
-			i++;
-			continue ;
-		}
-		if (!command->path)
-		{
-			command->path = get_cmd_path(command->args[i].str, shell->env);
-		}
-		args[++j] = command->args[i].str;
-	}
+	//
+	// i = -1;
+	// count = 0;
+	// while (command->args[++i].str)
+	// {
+	// 	if (command->args[i].is_redir)
+	// 	{
+	// 		i++;
+	// 		continue ;
+	// 	}
+	// 	count++;
+	// }
+	// args = ft_calloc(count + 1, sizeof(char*));
+	// if (!args)
+	// 	return (NULL);
+	// i = -1;
+	// j = -1;
+	// while (command->args[++i].str)
+	// {
+	// 	if (command->args[i].is_redir)
+	// 	{
+	// 		i++;
+	// 		continue ;
+	// 	}
+	// 	if (!command->path)
+	// 	{
+	// 		command->path = get_cmd_path(command->args[i].str, shell->env);
+	// 	}
+	// 	args[++j] = command->args[i].str;
+	// }
 	return (args);
 }
 

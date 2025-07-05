@@ -1,4 +1,4 @@
-SRCS = ./src/minishell.c ./src/parsing.c ./src/utils.c ./src/exec.c ./src/built_in.c
+SRCS = ./src/minishell.c ./src/parsing.c ./src/utils.c ./src/exec.c ./src/built_in.c ./src/spaces.c ./src/pipes.c ./src/redirections.c
 OBJDIR = obj
 OBJS = ${SRCS:./src/%.c=./$(OBJDIR)/%.o}
 DEPS = $(OBJS:.o=.d)
