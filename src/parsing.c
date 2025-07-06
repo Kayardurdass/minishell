@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/05 14:13:13 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/05 17:25:33 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,31 +60,7 @@ int	is_redir(char *line)
 	return (0);
 }
 
-int	word_length(char *str)
-{
-	int	len;
-	int	i;
 
-	i = -1;
-	len = 0;
-	while (str[++i])
-	{
-		if (!ft_isalnum(str[i]) && str[i] != '_')
-			break ;
-		len++;
-	}
-	return (len);
-}
-
-char	*get_word(char *str)
-{
-	int		word_len;
-	char	*word;
-
-	word_len = word_length(str);
-	word = ft_strndup(str, word_len);
-	return (word);
-}
 
 // var_name = get_word(&line[ij[0] + 1]);
 // if (!var_name)
@@ -119,7 +95,10 @@ int	parse_command(char *str, t_command *command, t_minishell *shell)
 	split = split_spaces(str);
 	if (!split)
 		return (0);
-	get_redirs(split);
+	args = get_redirs(split, command);
+	if (!args)
+		return (free_strs(split), 0);
+	unquote_args(args);
 	return (1);
 }
 
@@ -130,6 +109,7 @@ int	parse_line(char *line, t_minishell *shell)
 
 	split_pipes = split_line_pipes(line);
 	shell->command_count = ft_strslen(split_pipes);
+	shell->commands = ft_calloc(shell->command_count, sizeof(t_command));
 	i = -1;
 	while (++i < shell->command_count)
 	{

@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 12:42:49 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/05 15:35:05 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/05 17:23:28 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,14 +152,14 @@ int	fill_split(char **strs, char **split)
 				if (strs[i][j] == strs[i][j + 1])
 				{
 					split[k++] = ft_strndup(&strs[i][j], 2);
-					if (!split[i - 1])
+					if (!split[k - 1])
 						return (free_strs(split), 0);
 					j += 2;
 				}
 				else
 				{
 					split[k++] = ft_strndup(&strs[i][j], 1);
-					if (!split[i - 1])
+					if (!split[k - 1])
 						return (free_strs(split), 0);
 					j++;
 				}
@@ -170,7 +170,7 @@ int	fill_split(char **strs, char **split)
 				while (strs[i][j] && !(get_state(strs[i], &strs[i][j]) == S_NONE && (strs[i][j] == '<' || strs[i][j] == '>')))
 					j++;
 				split[k++] = ft_strndup(&strs[i][h], j - h);
-				if (!split[i - 1])
+				if (!split[k - 1])
 					return (free_strs(split), 0);
 			}
 		}
@@ -213,9 +213,9 @@ t_redir	*get_redirs_1(char **split)
 	j = 0;
 	while (split[++i])
 	{
-		if (redir_type_2(split[i]))
+		if (redir_type_1(split[i]))
 		{
-			ret[j].type = redir_type_2(split[i]);
+			ret[j].type = redir_type_1(split[i]);
 			ret[j++].arg = ft_strdup(split[i + 1]);
 			if (!ret[j - 1].arg)
 				return (NULL); // TODO: free
@@ -224,31 +224,55 @@ t_redir	*get_redirs_1(char **split)
 	return (ret);
 }
 
-char	**get_redirs(char **strs)
+static char	**get_args(char **split)
+{
+	int		i;
+	int		j;
+	int		count;
+	char	**ret;
+
+	i = -1;
+	j = 0;
+	while (split[++i])
+	{
+		if (is_redir(split[i]))
+			i++;
+		else
+			j++;
+	}
+	ret = ft_calloc(j + 1, sizeof(char*));
+	if (!ret)
+		return (NULL);
+	i = -1;
+	j = 0;
+	while (split[++i])
+	{
+		if (redir_type_2(split[i]))
+			i++;
+		else
+			ret[j++] = ft_strdup(split[i]);
+	}
+	return (ret);
+}
+
+char	**get_redirs(char **strs, t_command *command)
 {
 	char	**args;
 	char	**split;
 	int		split_count;
-	int		arg_count;
-	t_redir	*redirs;
 
 	split_count  = count_split(strs);
-	printf("Arg count: %d\n", split_count);
 	split = ft_calloc(split_count + 1, sizeof(char *));
 	if (!split)
 		return (NULL);
 	if (!fill_split(strs, split))
 		return (NULL);
-	int i = -1;
-	while (split[++i])
-		printf("\tSplit: %s\n", split[i]);
+	int i;
 	if (!check_command(split))
 		return (printf("Parse error\n"), free_strs(split), NULL);
-	redirs = get_redirs_1(split);
-	if (!redirs)
+	command->redirs = get_redirs_1(split);
+	if (!command->redirs)
 		return (free_strs(split), NULL);
-	i = -1;
-	while (redirs[++i].arg)
-		printf("\tRedir: type: %d,arg: %s\n", redirs[i].type, redirs[i].arg);
+	args = get_args(split);
 	return (args);
 }
