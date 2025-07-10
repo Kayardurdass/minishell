@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/05 16:55:37 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/06 16:28:50 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 20:09:59 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -159,7 +159,7 @@ int	unquote_args(char **args)
 		if (!unquote_arg(args[i], tmp))
 			return (args[i] = tmp, free_strs(args), 0);
 		args[i] = tmp;
-		printf("\targ: %s\n", args[i]);
+		//printf("\targ: %s\n", args[i]);
 	}
 	return (1);
 }

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/05 17:19:15 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 23:14:50 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,8 @@
 
 typedef struct s_redir
 {
-	int		type;
-	char	*arg;
+	int		type; //  < > << >>
+	char	*arg; // file,EOF 
 }	t_redir;
 
 typedef struct s_command

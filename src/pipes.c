@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 11:09:31 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/01 11:10:30 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 20:10:09 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ char	**split_line_pipes(char *line)
 	t_state	state;
 
 	count = count_split_pipes(line);
-	printf("Split count: %d\n", count);
+	//printf("Split count: %d\n", count);
 	split = ft_calloc(count + 1, sizeof(char*));
 	if (!split)
 		return (NULL);

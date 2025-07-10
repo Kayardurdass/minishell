@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 01:09:35 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 19:28:46 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,7 +131,10 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 	int		i;
 
 	args = get_args(&commands[0], shell);
-	pipe(pipe_fds);
+	if(pipe(pipe_fds) < 0)
+	{
+		return;
+	}
 	pid = fork();
 	if (pid == -1)
 		exit(1);

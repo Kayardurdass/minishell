@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 11:30:33 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/01 11:58:54 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 20:10:19 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ char	**split_spaces(char *str)
 		{
 			ret[j][k++] = str[i++];
 		}
-		printf("Split space: %s\n", ret[j]);
+		//printf("Split space: %s\n", ret[j]);
 		if (!str[i])
 			break ;
 		while (str[i] && (get_state(str, &str[i]) == S_SPACE))

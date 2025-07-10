@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 19:13:51 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 23:17:38 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,13 +92,13 @@ int	parse_command(char *str, t_command *command, t_minishell *shell)
 	char	**split;
 	char	*cmd_path;
 
-	split = split_spaces(str);
-	if (!split)
-		return (0);
+	split = split_spaces(str); // enleve spaces de la str 
 	args = get_redirs(split, command);
 	if (!args)
 		return (free_strs(split), 0);
+	//todo expand
 	unquote_args(args);
+	command->args = args;
 	return (1);
 }
 
@@ -107,13 +107,13 @@ int	parse_line(char *line, t_minishell *shell)
 	char	**split_pipes;
 	int		i;
 
-	split_pipes = split_line_pipes(line);
+	split_pipes = split_line_pipes(line); // separe selon le nb de pipes 
 	if (!split_pipes) 
-	{
 		return (-1);
-	}
-	shell->command_count = ft_strslen(split_pipes);
-	shell->commands = ft_calloc(shell->command_count, sizeof(t_command));
+	shell->command_count = ft_strslen(split_pipes); // compte le nb de pipes 
+	shell->commands = ft_calloc(shell->command_count, sizeof(t_command)); // alloue un tableau de t_commands 
+	if (!shell->commands) 
+		return (-1);
 	i = -1;
 	while (++i < shell->command_count)
 	{
