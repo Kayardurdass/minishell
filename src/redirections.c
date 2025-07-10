@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 12:42:49 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/05 17:23:28 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 18:58:42 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -250,7 +250,13 @@ static char	**get_args(char **split)
 		if (redir_type_2(split[i]))
 			i++;
 		else
+		{
 			ret[j++] = ft_strdup(split[i]);
+			if (!ret[j]) 
+			{
+				return (NULL);
+			}
+		}
 	}
 	return (ret);
 }
@@ -274,5 +280,7 @@ char	**get_redirs(char **strs, t_command *command)
 	if (!command->redirs)
 		return (free_strs(split), NULL);
 	args = get_args(split);
+	if (!args) 
+		return (NULL);
 	return (args);
 }

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/05 17:25:33 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 19:13:51 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,6 +108,10 @@ int	parse_line(char *line, t_minishell *shell)
 	int		i;
 
 	split_pipes = split_line_pipes(line);
+	if (!split_pipes) 
+	{
+		return (-1);
+	}
 	shell->command_count = ft_strslen(split_pipes);
 	shell->commands = ft_calloc(shell->command_count, sizeof(t_command));
 	i = -1;
