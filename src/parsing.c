@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 23:17:38 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/10 23:49:23 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,7 +96,6 @@ int	parse_command(char *str, t_command *command, t_minishell *shell)
 	args = get_redirs(split, command);
 	if (!args)
 		return (free_strs(split), 0);
-	//todo expand
 	unquote_args(args);
 	command->args = args;
 	return (1);

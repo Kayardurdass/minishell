@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 23:14:50 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/11 17:33:21 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,8 +35,7 @@ typedef struct s_command
 	int		nb_args;
 	int		i_cmd;
 	int		i_cmd_count;
-	int		fd_in[2];
-	int		fd_out[2];
+	int		fd[2];
 }	t_command;
 
 typedef struct s_minishell

@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 19:28:46 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/11 18:05:53 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,31 +123,84 @@ char	**get_args(t_command *command, t_minishell *shell)
 	return (args);
 }
 
+int		check_is_binaryexecutable()
+{
+	// if ce n'est pas path ( commandes simple comme ls grep) et est direct format
+	//❗Cas 2 : commande avec un slash (ex: ./a.out, /usr/bin/wc)
+//
+// → Dans ce cas, le shell ne cherche PAS dans $PATH, il essaie directement d’exécuter ce chemin tel quel.
+//
+// Donc :
+//
+// ./a.out     ✅ exécuté directement
+// /bin/ls     ✅ exécuté directement
+// a.out       ❌ erreur si non trouvé dans `$PATH`
+//
+	return (0);
+}
+
+char	*find_path(char *cmd, char **envp)
+{
+	char	**directory;
+	char	*testing;
+	int		i;
+	int		y;
+	char	*temp;
+
+	y = 0;
+	i = 0;
+
+	directory = ft_split(getenv("PATH"), ':');
+	while (directory[i]) 
+		i++;
+	while (y < i)
+	{
+		temp = ft_strjoin(directory[y], "/");
+		testing = ft_strjoin(temp, cmd);
+		if(access(testing, X_OK) == 0)
+			return (testing);
+		free(testing);
+		free(temp);
+		temp = NULL;
+		testing = NULL;
+		y++;
+	}
+    return (NULL);
+}
+
 void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 {
-	int		pipe_fds[2];
-	int		pid;
-	char	**args;
 	int		i;
-
-	args = get_args(&commands[0], shell);
-	if(pipe(pipe_fds) < 0)
+	pid_t 	pid;
+	
+	i = 0;
+	while (i < nb_command) 
 	{
-		return;
+		if(check_is_binaryexecutable())
+		{
+			;
+		}
+		else {
+			commands[i].path = find_path(commands[i].args[0], shell->env);	
+			//printf("%s\n", commands[i].path);
+		}
+		if(pipe(commands[i].fd) < 0)
+			return;
+		pid = fork();
+		if (pid == -1)
+			exit(1);
+		if (pid == 0)
+		{
+			close(commands[i].fd[1]);
+			dup2(commands[i].fd[0], STDIN_FILENO);
+			close(commands[i].fd[0]);
+			execve(commands[i].path, &commands[i].args[0], shell->env);
+			printf("Exec failed\n");
+		}
+		close (commands[i].fd[0]);
+		//handle_heredocs(&commands[0], pipe_fds);
+		close(commands[i].fd[1]);
+		wait(0);
+		i++;
 	}
-	pid = fork();
-	if (pid == -1)
-		exit(1);
-	if (!pid)
-	{
-		close(pipe_fds[1]);
-		dup2(pipe_fds[0], STDIN_FILENO);
-		close(pipe_fds[0]);
-		execve(commands[0].path, args, shell->env);
-		printf("Exec failed\n");
-	}
-	close (pipe_fds[0]);
-	handle_heredocs(&commands[0], pipe_fds);
-	close(pipe_fds[1]);
-	wait(0);
 }
