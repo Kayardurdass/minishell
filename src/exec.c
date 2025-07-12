@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:16:01 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:18:53 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -214,20 +214,18 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 			printf("%d", commands[i].exec.pipefd[0]);
 			exit(EXIT_FAILURE);
 		}
-		printf("HERE");
-		commands[i].path = find_path(commands[i].args[0], shell->env);	
-		commands->exec.pid = fork();
-		if (commands->exec.pid == -1)
+		commands[i].path = find_path(commands[i].args[0], shell->env);
+		commands[i].exec.pid = fork();
+		if (commands[i].exec.pid == -1)
 			exit(EXIT_FAILURE);
-		if (commands->exec.pid == 0)
+		if (commands[i].exec.pid == 0)
 		{
-			if (handle_redirection(&commands[i]) == 1) 
+			if (handle_redirection(&commands[i]) == 1)
 			{
 			}
 			else
-				execve(commands[i].path, &commands[i].args[0], shell->env);	
+				execve(commands[i].path, &commands[i].args[0], shell->env);
 			printf("Exec failed\n");
-				
 		}
 		close (commands[i].fd[0]);
 		//handle_heredocs(&commands[0], pipe_fds);
