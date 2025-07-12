@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:37:01 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:53:55 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:26:01 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@ int	main(int ac, char **av, char **env)
 	char		*line;
 
 	shell.env = env;
+	create_env(&shell);
+	shell.env = update_env(&shell);
 	while (1)
 	{
 		line = readline(">");

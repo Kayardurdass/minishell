@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:48:53 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:24:39 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,8 @@ void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
 void	create_env(t_minishell *minishell);
 char	**update_env(t_minishell *minishell);
+int		set_env(char *key, char *value, t_list **env);
+char	*get_env(char *key, t_list *env);
 
 // parsing
 int		parse_line(char *line, t_minishell *shell);
@@ -101,5 +103,8 @@ void	exec_commands(t_command *commands, int nb_command, t_minishell *shell);
 
 //builtins
 int	builtin_echo(int argc, char **argv);
+int	builtin_cd(int argc, char **argv, t_minishell *shell);
+int	builtin_pwd(t_minishell *shell);
+int	builtin_env(t_minishell *shell);
 
 #endif

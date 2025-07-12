@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 16:14:53 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:25:05 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -221,11 +221,16 @@ int	is_builtin(char *arg)
 	return (0);
 }
 
-int	exec_builtins(t_command *command, int type)
+int	exec_builtins(t_command *command, t_minishell *shell, int type)
 {
 	if (type == 1)
 		return (builtin_echo(command->nb_args, command->args));
-
+	if (type == 2)
+		return (builtin_cd(command->nb_args, command->args, shell));
+	if (type == 4)
+		return (builtin_pwd(shell));
+	if (type == 6)
+		return (builtin_env(shell));
 	return (0);
 }
 
@@ -243,23 +248,30 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 			printf("%d", commands[i].exec.pipefd[0]);
 			exit(EXIT_FAILURE);
 		}
-		commands[i].exec.pid = fork();
-		if (commands[i].exec.pid == -1)
-			exit(EXIT_FAILURE);
-		if (commands[i].exec.pid == 0)
+		builtin = is_builtin(commands[i].args[0]);
+		if (builtin == 2)
 		{
-			builtin = is_builtin(commands[i].args[0]);
-			if (builtin)
+			exec_builtins(&commands[i], shell, builtin);
+		}
+		else
+		{
+			commands[i].exec.pid = fork();
+			if (commands[i].exec.pid == -1)
+				exit(EXIT_FAILURE);
+			if (commands[i].exec.pid == 0)
 			{
-				exit(exec_builtins(&commands[i], builtin));
+				if (builtin)
+				{
+					exit(exec_builtins(&commands[i], shell, builtin));
+				}
+				commands[i].path = find_path(commands[i].args[0], shell->env);
+				if (handle_redirection(&commands[i]) == 1)
+				{
+				}
+				else
+					execve(commands[i].path, &commands[i].args[0], shell->env);
+				printf("Exec failed\n");
 			}
-			commands[i].path = find_path(commands[i].args[0], shell->env);
-			if (handle_redirection(&commands[i]) == 1)
-			{
-			}
-			else
-				execve(commands[i].path, &commands[i].args[0], shell->env);
-			printf("Exec failed\n");
 		}
 		close (commands[i].exec.pipefd[0]);
 		//handle_heredocs(&commands[0], pipe_fds);

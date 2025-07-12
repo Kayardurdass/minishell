@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/07/12 15:20:21 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 18:29:58 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,6 +45,49 @@ char	**update_env(t_minishell *minishell)
 		current = current->next;
 	}
 	return (env);
+}
+
+int	set_env(char *key, char *value, t_list **env)
+{
+	t_list	*current;
+	char	*final;
+	t_list	*new;
+
+	final = ft_calloc(ft_strlen(key) + ft_strlen(value) + 2, sizeof(char));
+	if (!final)
+		return (0);
+	ft_strlcpy(final, key, ft_strlen(key) + ft_strlen(value) + 2);
+	final[ft_strlen(key)] = '=';
+	ft_strlcpy(&final[ft_strlen(key) + 1], value, ft_strlen(key) + ft_strlen(value) + 2);
+	current = *env;
+	while (current)
+	{
+		if (!ft_strncmp(current->content, key, ft_strchr(current->content, '=') - (char*)current->content))
+		{
+			current->content = final;
+			return (1);
+		}
+		current = current->next;
+	}
+	new = ft_lstnew(final);
+	ft_lstadd_back(env, new);
+	return (1);
+}
+
+char	*get_env(char *key, t_list *env)
+{
+	t_list	*current;
+
+	current = env;
+	while (current)
+	{
+		if (!ft_strncmp(current->content, key, ft_strchr(current->content, '=') - (char*)current->content))
+		{
+			return (ft_strchr(current->content, '=') + 1);
+		}
+		current = current->next;
+	}
+	return (NULL);
 }
 
 // int		is_echo_n(t_command *command, t_arg *args)
