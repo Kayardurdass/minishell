@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 14:54:04 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:15:32 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,13 @@ typedef struct s_redir
 	char	*arg; // file,EOF 
 }	t_redir;
 
+typedef struct s_exec
+{
+	pid_t	pid;
+	int		fd;
+	int		pipefd[2];
+} t_exec;
+
 typedef struct s_command
 {
 	char	*path;
@@ -47,15 +54,9 @@ typedef struct s_command
 	int		i_cmd;
 	int		i_cmd_count;
 	int		fd[2];
-	struct s_exec	*exec;
+	t_exec	exec;
 }	t_command;
 
-typedef struct s_exec
-{
-	pid_t	pid;
-	int	fd;
-	int	pipefd[2];
-} t_exec;
 typedef struct s_minishell
 {
 	t_command	*commands;

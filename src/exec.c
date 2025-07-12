@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:02:48 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:16:01 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -207,19 +207,19 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 	int		i;
 	
 	i = 0;
-	while (i < nb_command) 
+	while (i < nb_command)
 	{
-		if(pipe(commands->exec->pipefd) == -1)
+		if(pipe(commands[i].exec.pipefd) == -1)
 		{
-			printf("%d", commands->exec->pipefd[0]);
+			printf("%d", commands[i].exec.pipefd[0]);
 			exit(EXIT_FAILURE);
 		}
 		printf("HERE");
 		commands[i].path = find_path(commands[i].args[0], shell->env);	
-		commands->exec->pid = fork();
-		if (commands->exec->pid == -1)
+		commands->exec.pid = fork();
+		if (commands->exec.pid == -1)
 			exit(EXIT_FAILURE);
-		if (commands->exec->pid == 0)
+		if (commands->exec.pid == 0)
 		{
 			if (handle_redirection(&commands[i]) == 1) 
 			{
