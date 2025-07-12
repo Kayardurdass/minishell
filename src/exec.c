@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:18:53 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:36:24 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -202,9 +202,29 @@ int	handle_redirection(t_command *commands)
 	return (1);
 }
 
+int	is_builtin(char *arg)
+{
+	if (!ft_strncmp(arg, "echo", ft_strlen(arg)))
+		return (1);
+	if (!ft_strncmp(arg, "cd", ft_strlen(arg)))
+		return (2);
+	if (!ft_strncmp(arg, "export", ft_strlen(arg)))
+		return (3);
+	if (!ft_strncmp(arg, "pwd", ft_strlen(arg)))
+		return (4);
+	if (!ft_strncmp(arg, "unset", ft_strlen(arg)))
+		return (5);
+	if (!ft_strncmp(arg, "env", ft_strlen(arg)))
+		return (6);
+	if (!ft_strncmp(arg, "exit", ft_strlen(arg)))
+		return (7);
+	return (0);
+}
+
 void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 {
 	int		i;
+	int		builtin;
 	
 	i = 0;
 	while (i < nb_command)
@@ -214,12 +234,17 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 			printf("%d", commands[i].exec.pipefd[0]);
 			exit(EXIT_FAILURE);
 		}
-		commands[i].path = find_path(commands[i].args[0], shell->env);
 		commands[i].exec.pid = fork();
 		if (commands[i].exec.pid == -1)
 			exit(EXIT_FAILURE);
 		if (commands[i].exec.pid == 0)
 		{
+			builtin = is_builtin(commands[i].args[0]);
+			if (!builtin)
+			{
+				
+			}
+			commands[i].path = find_path(commands[i].args[0], shell->env);
 			if (handle_redirection(&commands[i]) == 1)
 			{
 			}

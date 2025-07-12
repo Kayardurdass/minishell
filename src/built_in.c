@@ -6,47 +6,47 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/07/07 15:04:58 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:20:21 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-//
-// void	create_env(t_minishell *minishell)
-// {
-// 	int	i;
-//
-// 	i = 0;
-// 	minishell->bt_env = ft_lstnew(minishell->env[0]);
-// 	while (minishell->env[++i])
-// 	{
-// 		ft_lstadd_back(&minishell->bt_env, ft_lstnew(minishell->env[i]));
-// 	}
-// }
-//
-// char	**update_env(t_minishell *minishell)
-// {
-// 	t_list	*current;
-// 	char	**env;
-// 	int		len;
-// 	int		i;
-//
-// 	current = minishell->bt_env;
-// 	len = ft_lstsize(current);
-// 	env = ft_calloc(len + 1, sizeof(char*));
-// 	if (!env)
-// 		return (NULL);
-// 	i = -1;
-// 	while (++i < len)
-// 	{
-// 		env[i] = ft_strdup((char*)current->content);
-// 		if (!env[i])
-// 			return (free_strs(env), NULL);
-// 		current = current->next;
-// 	}
-// 	return (env);
-// }
-//
+
+void	create_env(t_minishell *minishell)
+{
+	int	i;
+
+	i = 0;
+	minishell->bt_env = ft_lstnew(minishell->env[0]);
+	while (minishell->env[++i])
+	{
+		ft_lstadd_back(&minishell->bt_env, ft_lstnew(minishell->env[i]));
+	}
+}
+
+char	**update_env(t_minishell *minishell)
+{
+	t_list	*current;
+	char	**env;
+	int		len;
+	int		i;
+
+	current = minishell->bt_env;
+	len = ft_lstsize(current);
+	env = ft_calloc(len + 1, sizeof(char*));
+	if (!env)
+		return (NULL);
+	i = -1;
+	while (++i < len)
+	{
+		env[i] = ft_strdup((char*)current->content);
+		if (!env[i])
+			return (free_strs(env), NULL);
+		current = current->next;
+	}
+	return (env);
+}
+
 // int		is_echo_n(t_command *command, t_arg *args)
 // {
 // 	int		i;

@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:15:32 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:29:36 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,6 +79,8 @@ typedef enum e_parse_state
 // utils.c
 void	free_strs(char **strs);
 void	clean_shell_for_fork(t_minishell *minishell, t_command *command);
+void	create_env(t_minishell *minishell);
+char	**update_env(t_minishell *minishell);
 
 // parsing
 int		parse_line(char *line, t_minishell *shell);
@@ -97,5 +99,8 @@ void	handle_export(t_minishell *minishell, t_command *command);
 
 // exec.c
 void	exec_commands(t_command *commands, int nb_command, t_minishell *shell);
+
+//builtins
+int	builtin_echo(int argc, char **argv);
 
 #endif
