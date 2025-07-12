@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 12:42:49 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:47:41 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 16:12:09 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -224,7 +224,7 @@ t_redir	*get_redirs_1(char **split)
 	return (ret);
 }
 
-static char	**get_args(char **split)
+static char	**get_args(char **split, int *nb)
 {
 	int		i;
 	int		j;
@@ -240,6 +240,7 @@ static char	**get_args(char **split)
 		else
 			j++;
 	}
+	*nb = j;
 	ret = ft_calloc(j + 1, sizeof(char*));
 	if (!ret)
 		return (NULL);
@@ -277,8 +278,8 @@ char	**get_redirs(char **strs, t_command *command)
 	command->redirs = get_redirs_1(split);
 	if (!command->redirs)
 		return (free_strs(split), NULL);
-	args = get_args(split);
-	if (!args) 
+	args = get_args(split, &command->nb_args);
+	if (!args)
 		return (NULL);
 	return (args);
 }

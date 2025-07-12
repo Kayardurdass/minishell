@@ -1,13 +1,18 @@
-SRCS = ./src/minishell.c ./src/parsing.c ./src/utils.c ./src/exec.c ./src/built_in.c ./src/spaces.c ./src/pipes.c ./src/redirections.c ./src/quotes.c
+##begin: SRCS
+SRCS = ./src/built_in.c ./src/cd.c ./src/echo.c ./src/exec.c \
+	./src/minishell.c ./src/parsing.c ./src/pipes.c \
+	./src/quotes.c ./src/redirections.c ./src/spaces.c \
+	./src/utils.c
+##end: SRCS
 OBJDIR = obj
 OBJS = ${SRCS:./src/%.c=./$(OBJDIR)/%.o}
 DEPS = $(OBJS:.o=.d)
-	NAME = minishell
-	CC = cc
-	CFLAGS = -g3 -MMD -MP
-	LIBFT = ./libft/libft.a
-	INCLUDE = -I./include -I./libft/include
-	LINKER = -lreadline -L./libft/ -lft
+NAME = minishell
+CC = cc
+CFLAGS = -g3 -MMD -MP
+LIBFT = ./libft/libft.a
+INCLUDE = -I./include -I./libft/include
+LINKER = -lreadline -L./libft/ -lft
 
 YELLOW = \x1b[33m
 GREEN = \x1b[32m
@@ -41,6 +46,25 @@ fclean: clean
 	@make fclean -sC ./libft/
 
 re: fclean all
+
+update-src:
+	@export LC_ALL=C; \
+	lines="##begin: SRCS\n"; \
+		  current="SRCS ="; \
+		  tmp=$$(mktemp); \
+		  find src/ -type f -name '*.c' -printf '%P\n' | sort > $$tmp; \
+		  while IFS= read -r f; do \
+		  git check-ignore -q "$${f}" && continue; \
+		  if [ $$(echo "$${current} \.\/src\/$${f} \\\\\n" | wc -c) -ge 80 ]; then \
+		  lines="$${lines}$${current} \\\\\n"; \
+		  current="\t\.\/src\/$${f}"; \
+		  else \
+		  current="$${current} \.\/src\/$${f}"; \
+		  fi; \
+		  done < $$tmp; \
+		  rm -f $$tmp; \
+		  lines="$${lines}$${current}\n##end: SRCS"; \
+		  sed -i "/^##begin: SRCS$$/,/^##end: SRCS$$/c\\$$lines" Makefile
 
 -include $(DEPS)
 

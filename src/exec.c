@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:49:47 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 16:14:53 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -223,7 +223,10 @@ int	is_builtin(char *arg)
 
 int	exec_builtins(t_command *command, int type)
 {
-	
+	if (type == 1)
+		return (builtin_echo(command->nb_args, command->args));
+
+	return (0);
 }
 
 void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
@@ -234,6 +237,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 	i = 0;
 	while (i < nb_command)
 	{
+		printf("NBARGS: %d\n", commands[i].nb_args);
 		if(pipe(commands[i].exec.pipefd) == -1)
 		{
 			printf("%d", commands[i].exec.pipefd[0]);
@@ -247,7 +251,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 			builtin = is_builtin(commands[i].args[0]);
 			if (builtin)
 			{
-				
+				exit(exec_builtins(&commands[i], builtin));
 			}
 			commands[i].path = find_path(commands[i].args[0], shell->env);
 			if (handle_redirection(&commands[i]) == 1)
