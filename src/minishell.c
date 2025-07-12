@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:37:01 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 23:34:19 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:04:56 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@ int	main(int ac, char **av, char **env)
 	char		*line;
 
 	shell.env = env;
+	shell.commands->exec = 0;
 	while (1)
 	{
 		line = readline(">");
@@ -30,7 +31,7 @@ int	main(int ac, char **av, char **env)
 		while (i < shell.command_count)
 		{
 			printf("Command %d\n", i);
-			printf("path %s\n", shell.commands[i].path);
+			//printf("path %s\n", shell.commands[i].path);
 			for (int j = 0; shell.commands[i].args[j]; j++)
 				printf("args %d %s\n", j, shell.commands[i].args[j]);
 			int	y;
