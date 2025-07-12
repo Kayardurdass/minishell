@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 15:36:24 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/12 15:49:47 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -221,6 +221,11 @@ int	is_builtin(char *arg)
 	return (0);
 }
 
+int	exec_builtins(t_command *command, int type)
+{
+	
+}
+
 void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 {
 	int		i;
@@ -240,7 +245,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 		if (commands[i].exec.pid == 0)
 		{
 			builtin = is_builtin(commands[i].args[0]);
-			if (!builtin)
+			if (builtin)
 			{
 				
 			}
@@ -252,9 +257,9 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 				execve(commands[i].path, &commands[i].args[0], shell->env);
 			printf("Exec failed\n");
 		}
-		close (commands[i].fd[0]);
+		close (commands[i].exec.pipefd[0]);
 		//handle_heredocs(&commands[0], pipe_fds);
-		close(commands[i].fd[1]);
+		close(commands[i].exec.pipefd[1]);
 		wait(0);
 		i++;
 	}
