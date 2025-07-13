@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/13 02:48:16 by nsaid            ###   ########.fr       */
+/*   Updated: 2025/07/13 03:44:39 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -295,6 +295,12 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 				commands[i].path = find_path(commands[i].args[0], shell->env);
 				if (handle_redirection(&commands[i]) == 1)
 				{
+					execve(commands[i].path, &commands[i].args[0], shell->env);
+				}
+				else if(handle_pipe(&commands[i],i ,nb_command))
+				{
+
+					execve(commands[i].path, &commands[i].args[0], shell->env);
 				}
 				else
 					execve(commands[i].path, &commands[i].args[0], shell->env);

@@ -12,7 +12,7 @@ RED = \x1B[31m
 NAME = libft.a
 CC = cc
 
-CFLAGS = -Wall -Werror -Wextra
+CFLAGS = -Wall -Werror -Wextra -g
 INCLUDE = -I./include/
 
 all: 	${NAME}
