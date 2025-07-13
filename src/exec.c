@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/13 03:44:39 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/13 05:28:18 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -306,6 +306,19 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 					execve(commands[i].path, &commands[i].args[0], shell->env);
 				printf("Exec failed\n");
 			}
+			commands[i].path = find_path(commands[i].args[0], shell->env);
+			if (handle_redirection(&commands[i]))
+			{
+				printf("exec redirection : %s\n", commands[i].args[0]);
+				execve(commands[i].path, &commands[i].args[0], shell->env);
+			}
+			if ( handle_pipe(&commands[i], i, nb_command)) 
+			{
+				printf("exec pipe : %s\n", commands[i].args[0]);
+				execve(commands[i].path, &commands[i].args[0], shell->env);
+			}
+			execve(commands[i].path, &commands[i].args[0], shell->env);
+			printf("Exec failed\n");
 		}
 		//handle_heredocs(&commands[0], pipe_fds);
 		wait(0);
