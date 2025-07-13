@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exec.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
+/*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 18:25:05 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/13 02:48:16 by nsaid            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -202,6 +202,34 @@ int	handle_redirection(t_command *commands)
 	return (1);
 }
 
+int		handle_pipe(t_command *commands, int index_cmd, int nb_command)
+{
+	if (nb_command == 1)
+		return (0);	
+
+	if (index_cmd == 0)  // first cmd
+	{
+		close(commands->exec.pipefd[0]);
+		dup2(commands->exec.pipefd[1], 1);
+		close(commands->exec.pipefd[1]);
+		return (1);
+	}
+	if ((index_cmd + 1) == nb_command) // last cmd
+	{
+		dup2(commands[index_cmd - 1].exec.pipefd[0], 0);
+		close(commands[index_cmd - 1].exec.pipefd[0]);
+		close(commands[index_cmd - 1].exec.pipefd[1]);
+		return (1);
+	}
+	dup2(commands[index_cmd - 1].exec.pipefd[0], 0);
+	close(commands->exec.pipefd[0]);
+	close(commands[index_cmd - 1].exec.pipefd[1]);
+	close(commands[index_cmd - 1].exec.pipefd[0]);
+	dup2(commands->exec.pipefd[1], 1);	
+	close(commands->exec.pipefd[1]);
+	return (1);
+}
+
 int	is_builtin(char *arg)
 {
 	if (!ft_strncmp(arg, "echo", ft_strlen(arg)))
@@ -273,9 +301,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 				printf("Exec failed\n");
 			}
 		}
-		close (commands[i].exec.pipefd[0]);
 		//handle_heredocs(&commands[0], pipe_fds);
-		close(commands[i].exec.pipefd[1]);
 		wait(0);
 		i++;
 	}
