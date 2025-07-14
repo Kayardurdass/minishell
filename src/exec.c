@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/14 21:17:49 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/14 21:33:08 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -219,7 +219,7 @@ int		handle_pipe(t_command *commands, int i, int nb_command)
 	close(commands[i - 1].exec.pipefd[0]);
 	close(commands[i - 1].exec.pipefd[1]);
 	close(commands[i].exec.pipefd[1]);
-	close(commands->exec.pipefd[0]);
+	close(commands[i].exec.pipefd[0]);
 	return (1);
 }
 
