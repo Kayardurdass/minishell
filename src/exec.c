@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/14 21:33:08 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/07/17 17:06:03 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ void	handle_heredoc(char *delimiter, char **output)
 
 void	handle_heredocs(t_command *commands)
 {
-	if (commands->redirs->type != 4) 
+	if (commands->redirs->type != 4)
 		return;
 }
 
@@ -139,7 +139,7 @@ char	*find_path(char *cmd, char **envp)
 	i = 0;
 
 	directory = ft_split(getenv("PATH"), ':');
-	while (directory[i]) 
+	while (directory[i])
 		i++;
 	while (y < i)
 	{
@@ -248,8 +248,12 @@ int	exec_builtins(t_command *command, t_minishell *shell, int type)
 		return (builtin_echo(command->nb_args, command->args));
 	if (type == 2)
 		return (builtin_cd(command->nb_args, command->args, shell));
+	if (type == 3)
+		return (builtin_export(command->nb_args, command->args, shell));
 	if (type == 4)
 		return (builtin_pwd(shell));
+	if (type == 5)
+		return (builtin_unset(command->nb_args, command->args, shell));
 	if (type == 6)
 		return (builtin_env(shell));
 	return (0);
@@ -266,14 +270,14 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 		printf("NBARGS: %d\n", commands[i].nb_args);
 		if( i < (nb_command - 1))
 		{
-	 		if (pipe(commands[i].exec.pipefd) == -1)
+			if (pipe(commands[i].exec.pipefd) == -1)
 			{
 				printf("%d", commands[i].exec.pipefd[0]);
 				exit(EXIT_FAILURE);
 			}
 		}
 		builtin = is_builtin(commands[i].args[0]);
-		if (builtin == 2)
+		if (builtin == 2 || builtin == 3 || builtin == 5)
 		{
 			exec_builtins(&commands[i], shell, builtin);
 		}
@@ -284,11 +288,11 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 				exit(EXIT_FAILURE);
 			if (commands[i].exec.pid == 0)
 			{
-				// if (builtin)
-				// {
-				// 	exit(exec_builtins(&commands[i], shell, builtin));
-				// }
-				commands[i].path = find_path(commands[i].args[0], shell->env);
+				if (builtin)
+				{
+					exit(exec_builtins(&commands[i], shell, builtin));
+				}
+				commands[i].path = get_cmd_path(commands[i].args[0], shell->env);
 				if (handle_redirection(&commands[i]) == 1)
 				{
 					execve(commands[i].path, &commands[i].args[0], shell->env);
@@ -310,10 +314,11 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 		}
 		i++;
 	}
-	 i = 0;
+	i = 0;
 	while ( i < nb_command)
 	{
-		waitpid(commands[i].exec.pid, NULL, -1);
+		// waitpid(commands[i].exec.pid, NULL, -1);
+		wait(0);
 		i++;
 	}
 }

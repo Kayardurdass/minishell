@@ -1,8 +1,9 @@
 ##begin: SRCS
 SRCS = ./src/built_in.c ./src/cd.c ./src/echo.c ./src/env.c \
-	./src/exec.c ./src/minishell.c ./src/parsing.c \
-	./src/pipes.c ./src/pwd.c ./src/quotes.c \
-	./src/redirections.c ./src/spaces.c ./src/utils.c
+	./src/exec.c ./src/export.c ./src/minishell.c \
+	./src/parsing.c ./src/pipes.c ./src/pwd.c ./src/quotes.c \
+	./src/redirections.c ./src/spaces.c ./src/unset.c \
+	./src/utils.c
 ##end: SRCS
 OBJDIR = obj
 OBJS = ${SRCS:./src/%.c=./$(OBJDIR)/%.o}
