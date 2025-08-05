@@ -6,13 +6,13 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/17 16:48:08 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/17 17:44:58 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/05 22:20:50 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	builtin_unset(int argc, char **argv, t_minishell *minishell)
+int	builtin_unset(int argc, char **argv, t_minishell *shell)
 {
 	t_list	*prev;
 	t_list	*current;
@@ -21,7 +21,7 @@ int	builtin_unset(int argc, char **argv, t_minishell *minishell)
 	i = 0;
 	while (++i < argc)
 	{
-		current = minishell->bt_env;
+		current = shell->bt_env;
 		prev = current;
 		while (current)
 		{
@@ -30,14 +30,13 @@ int	builtin_unset(int argc, char **argv, t_minishell *minishell)
 				if (current != prev)
 				{
 					prev->next = current->next;
-					printf("Prev: {%p, %s}, Current: {%p, %s}, Next: {%p, %s}\n", prev, (char*)prev->content, current, (char*)current->content, current->next, (char*)current->next->content);
 					ft_lstdelone(current, free);
 					break ;
 				}
 				else
 				{
 					ft_lstdelone(current, free);
-					minishell->bt_env = NULL;
+					shell->bt_env = NULL;
 					return (0);
 				}
 			}
@@ -45,5 +44,7 @@ int	builtin_unset(int argc, char **argv, t_minishell *minishell)
 			current = current->next;
 		}
 	}
+	free(shell->env);
+	shell->env = update_env(shell);
 	return (0);
 }

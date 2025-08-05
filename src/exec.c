@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/12 16:05:41 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/17 17:06:03 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/05 22:23:05 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -256,6 +256,8 @@ int	exec_builtins(t_command *command, t_minishell *shell, int type)
 		return (builtin_unset(command->nb_args, command->args, shell));
 	if (type == 6)
 		return (builtin_env(shell));
+	if (type == 7)
+		return (exit(0), 0);
 	return (0);
 }
 
@@ -267,7 +269,6 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 	i = 0;
 	while (i < nb_command)
 	{
-		printf("NBARGS: %d\n", commands[i].nb_args);
 		if( i < (nb_command - 1))
 		{
 			if (pipe(commands[i].exec.pipefd) == -1)
@@ -277,7 +278,7 @@ void exec_commands(t_command *commands, int nb_command, t_minishell *shell)
 			}
 		}
 		builtin = is_builtin(commands[i].args[0]);
-		if (builtin == 2 || builtin == 3 || builtin == 5)
+		if (builtin == 2 || builtin == 3 || builtin == 5 || builtin == 7)
 		{
 			exec_builtins(&commands[i], shell, builtin);
 		}
