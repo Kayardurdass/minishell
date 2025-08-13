@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/12 16:26:27 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/12 21:39:51 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,44 +60,22 @@ int	is_redir(char *line)
 	return (0);
 }
 
-
-
-// var_name = get_word(&line[ij[0] + 1]);
-// if (!var_name)
-// 	return (-1);
-// var = getenv(var_name);
-// ij[0] += ft_strlen(var_name);
-// free(var_name);
-// if (var)
-// 	ft_strlcpy(&arg->str[ij[1]], var, ft_strlen(var) + 1);
-
-// int	validate_command(t_command *command)
-// {
-// 	int	i;
-//
-// 	i = -1;
-// 	while (command->args[++i].str)
-// 	{
-// 		if (command->args[i].is_redir && (!command->args[i + 1].str || command->args[i + 1].is_redir))
-// 		{
-// 			return (0);
-// 		}
-// 	}
-// 	return (1);
-// }
-
 int	parse_command(char *str, t_command *command, t_minishell *shell)
 {
 	char	**args;
 	char	**split;
 	char	*cmd_path;
 
-	split = split_spaces(str); // enleve spaces de la str 
+	split = split_spaces(str);
+	if (!split)
+		return (0);
 	args = get_redirs(split, command);
 	if (!args)
 		return (free_strs(split), 0);
-	unquote_args(args);
+	if (!unquote_args(args))
+		return (free_strs(args), free_strs(split), 0);
 	command->args = args;
+	free_strs(split);
 	return (1);
 }
 
@@ -106,21 +84,22 @@ int	parse_line(char *line, t_minishell *shell)
 	char	**split_pipes;
 	int		i;
 
-	split_pipes = split_line_pipes(line); // separe selon le nb de pipes 
-	if (!split_pipes) 
-		return (-1);
-	shell->command_count = ft_strslen(split_pipes); // compte le nb de pipes 
-	shell->commands = ft_calloc(shell->command_count, sizeof(t_command)); // alloue un tableau de t_commands 
-	if (!shell->commands) 
-		return (-1);
+	split_pipes = split_line_pipes(line);
+	if (!split_pipes)
+		return (0);
+	shell->command_count = ft_strslen(split_pipes);
+	shell->commands = ft_calloc(shell->command_count, sizeof(t_command));
+	if (!shell->commands)
+		return (free_strs(split_pipes), 0);
 	i = -1;
 	while (++i < shell->command_count)
 	{
 		if (!parse_command(split_pipes[i], &shell->commands[i], shell))
 		{
 			ft_putstr_fd("parsing error\n", 2);
-			return (free_strs(split_pipes), 0);
+			return (free_strs(split_pipes), free(shell->commands), 0);
 		}
 	}
+	free_strs(split_pipes);
 	return (1);
 }

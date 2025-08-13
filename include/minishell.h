@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/17 17:12:13 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/13 02:33:24 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,8 +34,8 @@
 
 typedef struct s_redir
 {
-	int		type; //  < > << >> || << = 1 || >> = 2 || >  = 3 || < = 4
-	char	*arg; // file,EOF 
+	int		type;
+	char	*arg;
 }	t_redir;
 
 typedef struct s_exec
@@ -88,7 +88,7 @@ int		parse_line(char *line, t_minishell *shell);
 t_state	get_state(char *line, char *address);
 char	**split_line_pipes(char *line);
 char	**split_spaces(char *str);
-char	**get_redirs(char **strs, t_command *command);
+t_redir	*get_redirs(char **strs);
 int		is_redir(char *line);
 int		ft_strslen(char **strs);
 int	unquote_args(char **args);

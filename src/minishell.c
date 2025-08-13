@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:37:01 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/17 17:52:36 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/12 21:31:36 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ int	main(int ac, char **av, char **env)
 		//handle_built_in(&shell);
 		if (!shell.commands)
 			return (ft_fprintf(2, "Failed to parse line\n"), 1);
-		exec_commands(shell.commands, shell.command_count, &shell);
+		// exec_commands(shell.commands, shell.command_count, &shell);
 		free(line);
 	}
 }

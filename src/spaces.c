@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/07/01 11:30:33 by uanglade          #+#    #+#             */
-/*   Updated: 2025/07/10 20:10:19 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/12 21:44:44 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,10 +21,9 @@ int	count_split_space(char *str)
 	i = 0;
 	while (str[i])
 	{
-		while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str, &str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
-		{
+		while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str,
+				&str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
 			i++;
-		}
 		if (!str[i])
 			break ;
 		i++;
@@ -40,7 +39,8 @@ int	word_len(char *str)
 
 	i = 0;
 	len = 0;
-	while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str, &str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
+	while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str,
+			&str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
 	{
 		len++;
 		i++;
@@ -64,19 +64,15 @@ char	**split_spaces(char *str)
 	{
 		ret[j] = ft_calloc(word_len(&str[i]) + 1, sizeof(char));
 		if (!ret[j])
-			return (free_strs(ret), ft_putstr_fd("mem error\n", 2), NULL);
+			return (free_strs(ret), NULL);
 		k = 0;
-		while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str, &str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
-		{
+		while (str[i] && (get_state(str, &str[i]) == S_NONE || get_state(str,
+				&str[i]) == S_DOUBLE || get_state(str, &str[i]) == S_SINGLE))
 			ret[j][k++] = str[i++];
-		}
-		//printf("Split space: %s\n", ret[j]);
 		if (!str[i])
 			break ;
 		while (str[i] && (get_state(str, &str[i]) == S_SPACE))
-		{
 			i++;
-		}
 		j++;
 	}
 	return (ret);
