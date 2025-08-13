@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/13 05:42:46 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/13 21:24:35 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,6 +51,7 @@ typedef struct s_token
 
 typedef struct s_parser
 {
+	char	*start;
 	t_token	*tokens;
 	int		token_cap;
 	int		token_count;
@@ -95,8 +96,8 @@ typedef enum e_state
 {
 	S_SINGLE,
 	S_DOUBLE,
-	S_SPACE,
-	S_NONE
+	S_TEXT,
+	S_ERROR
 }	t_state;
 
 // utils.c
@@ -110,6 +111,7 @@ char	*get_env(char *key, t_list *env);
 // parsing
 int		parse_line(char *line, t_minishell *shell);
 t_state	get_state(char *line, char *address);
+int		tokenize(t_parser *parser);
 
 // exec.c
 void	exec_commands(t_command *commands, int nb_command, t_minishell *shell);
