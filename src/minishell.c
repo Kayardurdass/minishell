@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:37:01 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/12 21:31:36 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/14 03:32:34 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,26 +28,28 @@ int	main(int ac, char **av, char **env)
 			break ;
 		add_history(line);
 		if (!parse_line(line, &shell))
-			continue ;
-		int i = 0;
-		while (i < shell.command_count)
 		{
-			printf("Command %d\n", i);
-			for (int j = 0; shell.commands[i].args[j]; j++)
-				printf("args %d %s\n", j, shell.commands[i].args[j]);
-			int	y;
-			y = 0;
-				while (shell.commands[i].redirs[y].arg)
-				{
-					printf("file %s\n", shell.commands[i].redirs[y].arg);
-					printf("type %d\n", shell.commands[i].redirs[y].type);
-					y++;
-				}
-			i++;
+			fprintf(stderr, "Parsing error\n");
 		}
-		//handle_built_in(&shell);
-		if (!shell.commands)
-			return (ft_fprintf(2, "Failed to parse line\n"), 1);
+		// int i = 0;
+		// while (i < shell.command_count)
+		// {
+		// 	printf("Command %d\n", i);
+		// 	for (int j = 0; shell.commands[i].args[j]; j++)
+		// 		printf("args %d %s\n", j, shell.commands[i].args[j]);
+		// 	int	y;
+		// 	y = 0;
+		// 		while (shell.commands[i].redirs[y].arg)
+		// 		{
+		// 			printf("file %s\n", shell.commands[i].redirs[y].arg);
+		// 			printf("type %d\n", shell.commands[i].redirs[y].type);
+		// 			y++;
+		// 		}
+		// 	i++;
+		// }
+		////handle_built_in(&shell);
+		//if (!shell.commands)
+			// return (ft_fprintf(2, "Failed to parse line\n"), 1);
 		// exec_commands(shell.commands, shell.command_count, &shell);
 		free(line);
 	}

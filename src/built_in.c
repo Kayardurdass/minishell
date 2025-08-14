@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/06/07 17:12:49 by nsaid             #+#    #+#             */
-/*   Updated: 2025/08/09 22:36:45 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/14 01:36:32 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,6 +81,23 @@ int	set_env(char *key, char *value, t_list **env)
 	new = ft_lstnew(final);
 	ft_lstadd_back(env, new);
 	return (1);
+}
+
+char	*get_env_n(char *key, int n, t_list *env)
+{
+	t_list	*current;
+
+	current = env;
+	while (current)
+	{
+		if (!ft_strncmp(current->content, key, ft_strchr(current->content, '=') - (char*)current->content) &&
+			!ft_strncmp(current->content, key, n))
+		{
+			return (ft_strchr(current->content, '=') + 1);
+		}
+		current = current->next;
+	}
+	return (NULL);
 }
 
 char	*get_env(char *key, t_list *env)

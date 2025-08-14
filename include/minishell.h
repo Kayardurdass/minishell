@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 15:25:36 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/13 21:24:35 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/14 05:14:17 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,20 +41,22 @@ typedef enum t_type
 	T_TEXT,
 	T_SQUOTED,
 	T_DQUOTED,
+	T_ERROR,
 }	t_type;
 
 typedef struct s_token
 {
 	t_type	type;
 	char	*value;
-}	t_token;
+}	t_tok;
 
 typedef struct s_parser
 {
 	char	*start;
-	t_token	*tokens;
+	t_tok	*tokens;
 	int		token_cap;
 	int		token_count;
+	t_list	*env;
 }	t_parser;
 
 typedef struct s_redir
@@ -107,11 +109,20 @@ int		create_env(t_minishell *minishell);
 char	**update_env(t_minishell *minishell);
 int		set_env(char *key, char *value, t_list **env);
 char	*get_env(char *key, t_list *env);
+void	free_tokens(t_parser *parser);
+int		push_token(t_parser *parser, t_tok token);
+char	*get_env_n(char *key, int n, t_list *env);
 
 // parsing
 int		parse_line(char *line, t_minishell *shell);
 t_state	get_state(char *line, char *address);
 int		tokenize(t_parser *parser);
+int		normal_case(t_parser *parser, char *a, int *i);
+int		double_case(t_parser *parser, char *addr, int *index);
+int		single_case(t_parser *parser, char *addr, int *index);
+int		expand(t_parser *parser);
+void	print_tokens(t_parser *parser);
+int		analize_tokens(t_parser *parser);
 
 // exec.c
 void	exec_commands(t_command *commands, int nb_command, t_minishell *shell);

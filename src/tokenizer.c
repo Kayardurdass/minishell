@@ -6,30 +6,34 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/13 05:36:39 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/13 21:46:29 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/14 03:40:40 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	push_token(t_parser *parser, t_token token)
+int	push_token(t_parser *parser, t_tok token)
 {
-	t_token	*tmp;
+	t_tok	*tmp;
 
+	if (!token.value)
+		return (0);
 	if (parser->token_cap == 0)
 	{
-		parser->tokens = ft_calloc(1, sizeof(t_token));
+		parser->tokens = ft_calloc(1, sizeof(t_tok));
 		if (!parser->tokens)
 			return (0);
-		parser->tokens[parser->token_cap++ + parser->token_count++] = token;
+		parser->tokens[0] = token;
+		parser->token_cap = 1;
+		parser->token_count = 1;
 	}
 	else if (parser->token_count >= parser->token_cap)
 	{
 		tmp = parser->tokens;
-		parser->tokens = ft_calloc(parser->token_cap * 2, sizeof(t_token));
+		parser->tokens = ft_calloc(parser->token_cap * 2, sizeof(t_tok));
 		if (!parser->tokens)
-			return (free(tmp), 0);
-		ft_memcpy(parser->tokens, tmp, parser->token_cap * sizeof(t_token));
+			return (parser->tokens = tmp, 0);
+		ft_memcpy(parser->tokens, tmp, parser->token_cap * sizeof(t_tok));
 		free(tmp);
 		parser->token_cap *= 2;
 		parser->tokens[parser->token_count++] = token;
@@ -41,15 +45,18 @@ int	push_token(t_parser *parser, t_token token)
 
 void	print_tokens(t_parser *parser)
 {
-	int	i;
+	int		i;
 	char	**types_char;
 
-	types_char = (char*[6]){"REDIR", "PIPE", "SPACE", "TEXT", "SQUOTED", "DQUOTED"};
+	types_char = (char *[6]){"REDIR", "PIPE", "SPACE", "TEXT", "SQUOTED",
+		"DQUOTED"};
 	i = -1;
-	printf("Token count: %d, cap: %d\n", parser->token_count, parser->token_cap);
+	printf("Token count: %d, cap: %d\n", parser->token_count,
+		parser->token_cap);
 	while (++i < parser->token_count)
 	{
-		printf("Token: {Type: %s, Value: %s}\n", types_char[parser->tokens[i].type], parser->tokens[i].value);
+		printf("Token: {Type: %s, Value: %s}\n",
+			types_char[parser->tokens[i].type], parser->tokens[i].value);
 	}
 }
 
@@ -58,55 +65,13 @@ void	free_tokens(t_parser *parser)
 	int	i;
 
 	i = -1;
+	if (parser->token_cap == 0)
+		return ;
 	while (++i < parser->token_count)
 		free(parser->tokens[i].value);
 	free(parser->tokens);
 }
 
-int	normal_case(t_parser *parser, char *addr, int *index)
-{
-	int	i;
-
-	if (*addr == '|')
-		return ((*index)++,push_token(parser, (t_token){T_PIPE, ft_strdup("|")}));
-	if (*addr == '<' || *addr == '>')
-	{
-		if (addr[0] == addr[1])
-			return ((*index) += 2, push_token(parser, (t_token){T_REDIR, ft_strndup(addr, 2)}));
-		return ((*index)++, push_token(parser, (t_token){T_REDIR, ft_strndup(addr, 1)}));
-	}
-	if (ft_isspace(*addr))
-	{
-		i = 0;
-		while (ft_isspace(addr[i]))
-			i++;
-		return ((*index) += i, push_token(parser, (t_token){T_SPACE, ft_strdup(" ")}));
-	}
-	i = 0;
-	while (get_state(addr, &addr[i]) == S_TEXT && !ft_isspace(addr[i]) && addr[i] != '|' && addr[i] != '<' && addr[i] != '>')
-		i++;
-	return ((*index) += i, push_token(parser, (t_token){T_TEXT, ft_strndup(addr, i)}));
-}
-
-int	double_case(t_parser *parser, char *addr, int *index)
-{
-	int	i;
-
-	i = 0;
-	while (get_state(addr, &addr[i]) == S_DOUBLE)
-		i++;
-	return ((*index) += i + 1, push_token(parser, (t_token){T_DQUOTED, ft_strndup(addr, i)}));
-}
-
-int	single_case(t_parser *parser, char *addr, int *index)
-{
-	int	i;
-
-	i = 0;
-	while (get_state(addr, &addr[i]) == S_SINGLE)
-		i++;
-	return ((*index) += i + 1, push_token(parser, (t_token){T_SQUOTED, ft_strndup(addr, i)}));
-}
 
 int	tokenize(t_parser *parser)
 {
@@ -133,6 +98,5 @@ int	tokenize(t_parser *parser)
 		}
 	}
 	print_tokens(parser);
-	free_tokens(parser);
 	return (1);
 }

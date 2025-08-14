@@ -6,7 +6,7 @@
 /*   By: nsaid <nsaid@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/05/04 16:06:51 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/13 21:46:29 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/14 04:50:40 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,6 +44,14 @@ int	parse_line(char *line, t_minishell *shell)
 	parser.start = line;
 	parser.token_cap = 0;
 	parser.token_count = 0;
-	tokenize(&parser);
-	return (0);
+	parser.env = shell->bt_env;
+	if (!tokenize(&parser))
+		return (free_tokens(&parser), 0);
+	if (!analize_tokens(&parser))
+		return (free_tokens(&parser), 0);
+	if (!expand(&parser))
+		return (free_tokens(&parser), 0);
+	print_tokens(&parser);
+	free_tokens(&parser);
+	return (1);
 }
