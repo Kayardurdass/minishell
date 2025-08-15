@@ -1,8 +1,9 @@
 ##begin: SRCS
-SRCS = ./src/analize.c ./src/built_in.c ./src/cd.c ./src/echo.c \
-	./src/env.c ./src/exec.c ./src/expand.c ./src/export.c \
-	./src/minishell.c ./src/parsing.c ./src/pwd.c \
-	./src/tokenizer.c ./src/tokenizer2.c ./src/unset.c \
+SRCS = ./src/analize.c ./src/built_in.c ./src/cd.c \
+	./src/concat.c ./src/echo.c ./src/env.c ./src/exec.c \
+	./src/expand.c ./src/export.c ./src/minishell.c \
+	./src/parsing.c ./src/pwd.c ./src/tokenizer.c \
+	./src/tokenizer2.c ./src/tokenizer3.c ./src/unset.c \
 	./src/utils.c
 ##end: SRCS
 OBJDIR = obj

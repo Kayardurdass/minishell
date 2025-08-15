@@ -6,7 +6,7 @@
 /*   By: uanglade <uanglade@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/14 00:27:53 by uanglade          #+#    #+#             */
-/*   Updated: 2025/08/14 06:04:22 by uanglade         ###   ########.fr       */
+/*   Updated: 2025/08/15 21:04:26 by uanglade         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ void	expand_token2(char *tmp, t_tok *token, t_list *env, int len)
 			i += var_length(&tmp[i + 1]) + 1;
 		}
 		else
-		token->value[j++] = tmp[i++];
+			token->value[j++] = tmp[i++];
 	}
 }
 
@@ -80,52 +80,6 @@ int	expand_token(t_tok *token, t_list *env)
 	return (1);
 }
 
-int	is_first_command(t_parser *parser, int index)
-{
-	int	i;
-	int	check;
-	int	check2;
-
-	i = -1;
-	check = 1;
-	check2 = 0;
-	while (++i < index)
-	{
-		if (parser->tokens[i].type == T_REDIR)
-			check2 = 1;
-		if (parser->tokens[i].type == T_SPACE)
-		if (parser->tokens[i].type == T_PIPE)
-			check = 1;
-	}
-	return (check)
-}
-
-int	is_export(t_parser *parser, t_tok *tokens, int index)
-{
-	int		i;
-	int		j;
-	char	*export;
-	t_tok	last;
-
-	export = "export";
-	i = -1;
-	j = 0;
-	while (++i < parser->token_count && (tokens[i].type == T_TEXT || tokens[i].type == T_DQUOTED || tokens[i].type == T_SQUOTED))
-	{
-		if (ft_strncmp(tokens[i].value, &export[j], ft_strlen(tokens[i].value)))
-			return (0);
-		j += ft_strlen(tokens[i].value);
-	}
-	i = index;
-	while (i > 0 && (tokens[i].type == T_TEXT || tokens[i].type == T_DQUOTED || tokens[i].type == T_SQUOTED))
-		i--;
-	if (tokens[i].type == T_REDIR)
-		return (0);
-	if (tokens[i].type == T_SPACE && i - 1 > 0 && tokens[i].type == T_REDIR)
-		return (0);
-	return (1);
-}
-
 int	expand(t_parser *parser)
 {
 	int		i;
@@ -135,12 +89,12 @@ int	expand(t_parser *parser)
 	int		len;
 
 	i = -1;
-	while (++i < parser->token_count)
+	while (++i < parser->tokenized.count)
 	{
-		type = parser->tokens[i].type;
+		type = parser->tokenized.tokens[i].type;
 		if (type == T_TEXT || type == T_DQUOTED)
 		{
-			expand_token(&parser->tokens[i], parser->env);
+			expand_token(&parser->tokenized.tokens[i], parser->env);
 		}
 	}
 	return (1);
